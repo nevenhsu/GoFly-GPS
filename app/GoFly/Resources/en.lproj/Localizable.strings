@@ -490,7 +490,8 @@
 "setup.mac.message" = "Connect to your Mac via USB and finish pairing in GoFly Mac App.";
 "setup.mac.unpaired" = "Not paired";
 "setup.pairingImport.title" = "Import pairing file";
-"setup.pairingImport.message" = "Export this iPhone’s pairing file on your computer, then import it below.";
+"setup.pairingImport.hint.idevicePair" = "Export from idevice_pair with Remote Pairing";
+"setup.pairingImport.hint.iloader" = "Export from iloader via Manage Pairing File";
 "setup.pairingImport.notImported" = "Not imported";
 "setup.pairingImport.action" = "Import";
 "setup.pairingImport.failed" = "Couldn’t save the pairing file. Try again.";
@@ -501,7 +502,7 @@
 "setup.pairingImport.invalidFormat" = "Choose a Remote Pairing file for this iPhone.";
 "setup.pairingImport.fileUnreadable" = "Couldn’t read file. Choose again.";
 "setup.pairingImport.networkUnavailable" = "Connect LocalDevVPN and allow Local Network (or for LiveContainer).";
-"setup.pairingImport.pairingRejected" = "This pairing file is no longer valid. Create a new one in idevice_pair with Remote Pairing, or export again from iloader, then import it.";
+"setup.pairingImport.pairingRejected" = "This pairing file is no longer valid. Export a new one, then import it.";
 "setup.completed.title" = "Setup complete";
 "setup.completed.message" = "GoFly is ready.";
 "setup.blocked.title" = "Setup is required";

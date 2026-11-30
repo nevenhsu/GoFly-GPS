@@ -490,7 +490,8 @@
 "setup.mac.message" = "用 USB 連接 Mac，並在 GoFly Mac App 完成配對與簽名。";
 "setup.mac.unpaired" = "尚未配對";
 "setup.pairingImport.title" = "匯入配對檔";
-"setup.pairingImport.message" = "先在電腦匯出配對檔，再點下方匯入。";
+"setup.pairingImport.hint.idevicePair" = "在 idevice_pair 選 Remote Pairing 匯出";
+"setup.pairingImport.hint.iloader" = "在 iloader 的 Manage Pairing File 匯出";
 "setup.pairingImport.notImported" = "尚未匯入";
 "setup.pairingImport.action" = "匯入配對檔";
 "setup.pairingImport.failed" = "無法儲存配對檔。請再試一次。";
@@ -501,7 +502,7 @@
 "setup.pairingImport.invalidFormat" = "請選擇這支 iPhone 的遠端配對檔。";
 "setup.pairingImport.fileUnreadable" = "無法讀取檔案，請重新選取。";
 "setup.pairingImport.networkUnavailable" = "請連上 LocalDevVPN 並允許區域網路（LiveContainer 請允許其權限）。";
-"setup.pairingImport.pairingRejected" = "此配對檔已失效。請在 idevice_pair 選 Remote Pairing 重建，或從 iloader 重新匯出，再匯入。";
+"setup.pairingImport.pairingRejected" = "此配對檔已失效，請重新匯出後再匯入。";
 "setup.completed.title" = "設定完成";
 "setup.completed.message" = "GoFly 已準備就緒。";
 "setup.blocked.title" = "需要完成設定";

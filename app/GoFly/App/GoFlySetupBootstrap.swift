@@ -607,6 +607,8 @@ private struct GoFlySetupHeroPage: View {
     var statusTone: GoFlyStatusTone = .neutral
     /// R07.s pushed from settings sits under a nav bar; onboarding has none.
     var topPadding: CGFloat = 136
+    /// R07.s / F9.a show these as a left-aligned dot list in place of the message.
+    var bulletKeys: [String] = []
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
@@ -630,13 +632,27 @@ private struct GoFlySetupHeroPage: View {
                     .frame(maxWidth: .infinity)
                     .padding(.top, 30)
 
-                Text(goFlyString(messageKey))
-                    .goFlyFont(GoFlyFont.subheadline)
-                    .foregroundStyle(GoFlyTextColor.secondary)
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: 287)
-                    .padding(.top, 13)
+                Group {
+                    if bulletKeys.isEmpty {
+                        Text(goFlyString(messageKey))
+                            .multilineTextAlignment(.center)
+                            .frame(maxWidth: 287)
+                    } else {
+                        VStack(alignment: .leading, spacing: 0) {
+                            ForEach(bulletKeys, id: \.self) { key in
+                                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                                    Text(verbatim: "•").accessibilityHidden(true)
+                                    Text(goFlyString(key))
+                                }
+                            }
+                        }
+                        .frame(maxWidth: 329)
+                    }
+                }
+                .goFlyFont(GoFlyFont.subheadline)
+                .foregroundStyle(GoFlyTextColor.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 13)
 
                 GoFlyStatusPill(text: goFlyString(statusKey), tone: statusTone, identifier: statusIdentifier)
                     .padding(.top, 24)
@@ -708,11 +724,13 @@ struct GoFlyPairingImportView: View {
 
     private func page(topPadding: CGFloat) -> some View {
         GoFlySetupHeroPage(icon: .phone, titleKey: "setup.pairingImport.title",
-                           messageKey: context == .macSetup ? "setup.pairingImport.message.mac" : "setup.pairingImport.message",
+                           messageKey: "setup.pairingImport.message.mac",
                            statusKey: pairingStatus.key,
                            statusIdentifier: "setup.pairingImport.status",
                            statusTone: pairingStatus.tone,
-                           topPadding: topPadding)
+                           topPadding: topPadding,
+                           bulletKeys: context == .macSetup ? [] : ["setup.pairingImport.hint.idevicePair",
+                                                                     "setup.pairingImport.hint.iloader"])
         .goFlyToastOverlay(topInset: 64) {
             if let importFailureMessage {
                 GoFlyStatusBanner(tone: .danger, title: goFlyIssueTitle(for: "setup.pairingImport.failed"), message: goFlyString(importFailureMessage),
