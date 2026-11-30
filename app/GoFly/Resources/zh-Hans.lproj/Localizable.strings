@@ -501,7 +501,7 @@
 "setup.pairingImport.invalidFormat" = "请选择这台 iPhone 的远程配对文件。";
 "setup.pairingImport.fileUnreadable" = "无法读取文件，请重新选择。";
 "setup.pairingImport.networkUnavailable" = "请连上 LocalDevVPN 并允许本地网络（LiveContainer 请允许其权限）。";
-"setup.pairingImport.pairingRejected" = "这台 iPhone 已不接受此配对文件。请在 idevice_pair 重建，或在 iloader 的设置中点“Delete Stored Pairing”后重新导出，再导入。";
+"setup.pairingImport.pairingRejected" = "此配对文件已失效。请在 idevice_pair 选 Remote Pairing 重建，或从 iloader 重新导出，再导入。";
 "setup.completed.title" = "设置完成";
 "setup.completed.message" = "GoFly 已准备就绪。";
 "setup.blocked.title" = "需要完成设置";
