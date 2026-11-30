@@ -10,9 +10,13 @@ public struct MapPlace: Identifiable, Equatable, Sendable {
     public let title: String
     public let coordinate: GeoCoordinate
     public let address: String?
+    /// The address resolved only to an area (no exact house number); the UI labels it approximate.
+    public let isApproximate: Bool
 
-    public init(id: PlaceIdentity, title: String, coordinate: GeoCoordinate, address: String? = nil) {
+    public init(id: PlaceIdentity, title: String, coordinate: GeoCoordinate, address: String? = nil,
+                isApproximate: Bool = false) {
         self.id = id
+        self.isApproximate = isApproximate
         let address = address?.trimmingCharacters(in: .whitespacesAndNewlines)
         self.address = address?.isEmpty == false ? address : nil
         self.title = title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? (self.address ?? coordinate.displayText) : title

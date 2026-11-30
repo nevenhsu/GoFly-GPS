@@ -8,8 +8,9 @@ enum MapKitSearchRegionContext {
 
 @MainActor
 final class MapKitPlaceSearch: PlaceSearching {
-    /// Place search first; when nothing matches, retry without a leading postal code and
-    /// finally as a plain address geocode, which handles street addresses MKLocalSearch misses.
+    /// Place search first; when nothing matches, retry without a leading postal code, then as
+    /// a plain address geocode, which handles street addresses MKLocalSearch misses. If MapKit
+    /// still has no such address (often a rural house number), fall back to an approximate area.
     func search(query: String) async throws -> [MapPlace] {
         let places = try await localSearch(query)
         if !places.isEmpty { return places }
@@ -18,7 +19,29 @@ final class MapKitPlaceSearch: PlaceSearching {
             let retried = try await localSearch(stripped)
             if !retried.isEmpty { return retried }
         }
-        return try await geocode(stripped ?? query)
+        let geocoded = try await geocode(stripped ?? query)
+        if !geocoded.isEmpty { return geocoded }
+        return try await approximateSearch(query)
+    }
+
+    /// Geocodes looser forms (no country/postal code, then no house number), then the postal
+    /// code alone; a place search runs only on the loosest form, since POI matches drift far.
+    /// The single result keeps the typed text as title and is labelled approximate.
+    private func approximateSearch(_ query: String) async throws -> [MapPlace] {
+        let relaxed = AddressQuery.relaxed(query)
+        var match: MapPlace?
+        for address in relaxed.addresses where match == nil {
+            match = try await geocode(address).first
+        }
+        if match == nil, let postalCode = relaxed.postalCode {
+            match = try await geocode(postalCode).first
+        }
+        if match == nil, let loosest = relaxed.addresses.last {
+            match = try await localSearch(loosest).first
+        }
+        guard let place = match else { return [] }
+        return [MapPlace(id: place.id, title: query, coordinate: place.coordinate,
+                         address: place.address ?? place.title, isApproximate: true)]
     }
 
     private func localSearch(_ query: String) async throws -> [MapPlace] {

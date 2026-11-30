@@ -54,7 +54,7 @@ struct GoFlyLocationCard: View {
                     .padding(.bottom, 4)
                     .accessibilityIdentifier("\(identifier).title")
 
-                Text(place.address ?? "")
+                GoFlyPlaceAddress.text(for: place, fallback: "")
                     .goFlyFont(.footnote)
                     .foregroundStyle(GoFlyTextColor.secondary)
                     .lineLimit(nil)
@@ -221,5 +221,19 @@ private struct GoFlyLocationCardBackdrop: UIViewRepresentable {
 
     private var blurStyle: UIBlurEffect.Style {
         colorScheme == .dark ? .systemUltraThinMaterialDark : .systemUltraThinMaterialLight
+    }
+}
+
+/// Address line for a place; an approximate result leads with a warning-coloured semibold label
+/// (Figma 04 `B5.b`), while the rest keeps the caller's secondary text colour.
+enum GoFlyPlaceAddress {
+    @MainActor
+    static func text(for place: MapPlace, fallback: String) -> Text {
+        let address = place.address ?? fallback
+        guard place.isApproximate else { return Text(address) }
+        let label = Text(goFlyString("search.approximateLabel"))
+            .fontWeight(.semibold)
+            .foregroundStyle(GoFlyTextColor.warning)
+        return address.isEmpty ? label : label + Text(" · \(address)")
     }
 }

@@ -332,7 +332,7 @@ struct GoFlySearchPanel: View {
                             .goFlyFont(GoFlyFont.body)
                             .lineLimit(2)
                             .fixedSize(horizontal: false, vertical: true)
-                        Text(place.address ?? place.coordinate.displayText)
+                        GoFlyPlaceAddress.text(for: place, fallback: place.coordinate.displayText)
                             .goFlyFont(GoFlyFont.footnote)
                             .foregroundStyle(GoFlyTextColor.secondary)
                             .lineLimit(1)

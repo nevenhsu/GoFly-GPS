@@ -95,6 +95,7 @@
 "search.noResults" = "No places found";
 "search.failed" = "Search could not be completed";
 "search.tryAnotherQuery" = "Try another keyword or enter coordinates.";
+"search.approximateLabel" = "Approximate";
 "search.placeDetails" = "Place details";
 "teleport.moving" = "Moving…";
 "teleport.unconfirmed" = "Location unconfirmed";
@@ -500,7 +501,7 @@
 "setup.pairingImport.invalidFormat" = "Choose a Remote Pairing file for this iPhone.";
 "setup.pairingImport.fileUnreadable" = "Couldn’t read file. Choose again.";
 "setup.pairingImport.networkUnavailable" = "Connect LocalDevVPN and allow Local Network (or for LiveContainer).";
-"setup.pairingImport.pairingRejected" = "Create a new pairing file in idevice_pair, then import it.";
+"setup.pairingImport.pairingRejected" = "This iPhone no longer accepts this pairing file. Create a new one in idevice_pair, or in iloader choose Settings › Delete Stored Pairing and export again, then import it.";
 "setup.completed.title" = "Setup complete";
 "setup.completed.message" = "GoFly is ready.";
 "setup.blocked.title" = "Setup is required";

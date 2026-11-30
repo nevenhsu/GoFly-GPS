@@ -1804,7 +1804,7 @@ struct GoFlyMapView: View {
                                 .goFlyFont(GoFlyFont.headline)
                                 .foregroundStyle(GoFlyTextColor.primary)
                                 .lineLimit(1)
-                            Text(place.address ?? place.coordinate.displayText)
+                            GoFlyPlaceAddress.text(for: place, fallback: place.coordinate.displayText)
                                 .goFlyFont(GoFlyFont.footnote)
                                 .foregroundStyle(GoFlyTextColor.secondary)
                                 .lineLimit(1)

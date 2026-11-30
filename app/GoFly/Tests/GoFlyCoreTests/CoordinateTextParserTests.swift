@@ -126,6 +126,22 @@ struct AddressQueryTests {
         #expect(AddressQuery.withoutPostalCode("台北101") == nil)
         #expect(AddressQuery.withoutPostalCode("1600 Amphitheatre Pkwy") == nil)
     }
+
+    @Test func relaxesGoogleJapaneseAddress() {
+        let relaxed = AddressQuery.relaxed("446 Ginzanshinhata, Obanazawa, Yamagata 999-4333日本")
+        #expect(relaxed.addresses == ["446 Ginzanshinhata, Obanazawa, Yamagata", "Ginzanshinhata, Obanazawa, Yamagata"])
+        #expect(relaxed.postalCode == "999-4333")
+    }
+
+    @Test func relaxesTrailingHouseNumbers() {
+        #expect(AddressQuery.relaxed("〒999-4333 山形県尾花沢市銀山新畑446")
+                == .init(addresses: ["山形県尾花沢市銀山新畑"], postalCode: "999-4333"))
+        #expect(AddressQuery.relaxed("北海道札幌市中央区南2条西6丁目1-1").addresses == ["北海道札幌市中央区南2条西"])
+        #expect(AddressQuery.relaxed("337桃園市大園區圳頭里西部濱海公路76號").addresses == ["桃園市大園區圳頭里西部濱海公路"])
+        #expect(AddressQuery.relaxed("6 Chome-1-1 Minami 2 Jonishi, Chuo Ward, Sapporo").addresses
+                == ["Minami 2 Jonishi, Chuo Ward, Sapporo"])
+        #expect(AddressQuery.relaxed("taipei 101") == .init(addresses: [], postalCode: nil))
+    }
 }
 
 @MainActor
