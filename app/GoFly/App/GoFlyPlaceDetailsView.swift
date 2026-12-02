@@ -14,6 +14,7 @@ struct GoFlyPlaceDetailsView: View {
     var onGo: (() -> Void)? = nil
     var onRouteStart: (() -> Void)? = nil
     var onRouteEnd: (() -> Void)? = nil
+    var onCopy: (() -> Void)? = nil
 
     var body: some View {
         if embedded {
@@ -45,6 +46,7 @@ struct GoFlyPlaceDetailsView: View {
             onRouteStart: onRouteStart,
             onRouteEnd: onRouteEnd,
             onDismiss: onDismiss,
+            onCopy: onCopy,
             distanceFrom: distanceFrom,
             identifier: "placeDetails")
     }

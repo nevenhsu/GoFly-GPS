@@ -1107,8 +1107,12 @@ struct GoFlyMapView: View {
         }
     }
 
+    private func showCopiedSnackbar() {
+        snackbar = GoFlySnackbarMessage(text: goFlyString("placeDetails.copied"))
+    }
+
     private func snackbarBottomOffset(in geometry: GeometryProxy) -> CGFloat {
-        if activeCandidate != nil, mode == .teleport || mode == .joystick {
+        if activeCandidate != nil, !isWanderMap, mode == .teleport || mode == .joystick {
             // The card's bottom edge is the safe-area bottom, where this overlay ends, so the
             // copy toast sits 8 pt above the card's measured top edge.
             return (teleportCardFrame.height > 0 ? teleportCardFrame.height : 180) + 8
@@ -1335,9 +1339,7 @@ struct GoFlyMapView: View {
                         }
                         sheetDetent = .expanded
                     },
-                    onCopy: {
-                        snackbar = GoFlySnackbarMessage(text: goFlyString("placeDetails.copied"))
-                    },
+                    onCopy: showCopiedSnackbar,
                     distanceFrom: service.positionMarker?.coordinate,
                     identifier: "map.route.confirmCard"
                 )
@@ -1362,9 +1364,7 @@ struct GoFlyMapView: View {
                     onDismiss: {
                         activeSearch.resetSelection()
                     },
-                    onCopy: {
-                        snackbar = GoFlySnackbarMessage(text: goFlyString("placeDetails.copied"))
-                    },
+                    onCopy: showCopiedSnackbar,
                     distanceFrom: service.positionMarker?.coordinate,
                     identifier: mode == .joystick ? "map.joystick.locationCard" : "map.teleport.locationCard"
                 )
@@ -1694,9 +1694,7 @@ struct GoFlyMapView: View {
                     let place = currentPositionPlace ?? MapPlace(id: .coordinate(coordinate), title: coordinate.displayText,
                                          coordinate: coordinate)
                     GoFlyFavoriteStar(place: place, identifier: "map.position.favorite", allowsDelete: true)
-                    GoFlyCopyIconButton(coordinate: coordinate, identifier: "map.position.copy") {
-                        snackbar = GoFlySnackbarMessage(text: goFlyString("placeDetails.copied"))
-                    }
+                    GoFlyCopyIconButton(coordinate: coordinate, identifier: "map.position.copy", onCopy: showCopiedSnackbar)
                 }
             }
         }
@@ -2471,7 +2469,8 @@ struct GoFlyMapView: View {
                     } else if let wanderTarget = joystick.wanderTarget, wanderTarget.place == place {
                         confirmWanderDestination(place)
                     }
-                }
+                },
+                onCopy: showCopiedSnackbar
             )
         }
         .accessibilityIdentifier("map.wander.locationCard")
