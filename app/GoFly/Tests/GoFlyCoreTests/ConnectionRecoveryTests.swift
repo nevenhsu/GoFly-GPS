@@ -121,20 +121,27 @@ struct ConnectionRecoveryControllerTests {
         let device = RecoveryControllerDevice()
         let service = ServiceController(service: device)
         service.setMovementConnectionAvailable(false)
-        let probe = RecoveryControllerProbe(failure: .timedOut)
+        let probe = RecoverySequenceProbe(failures: [.timedOut, nil])
         let route = RouteExecutionController(planner: RecoveryControllerPlanner(), commands: service,
                                                search: RecoveryControllerSearch())
         let joystick = JoystickMovementController(commands: service)
         let recovery = ConnectionRecoveryController(service: service, route: route, joystick: joystick, probe: probe)
 
         recovery.sceneDidBecomeActive()
-        await wait { await probe.count == 1 }
-        #expect(recovery.connectionState == .timedOut)
+        await wait { await probe.count == 1 && recovery.connectionState == .timedOut }
         #expect(recovery.noticeKey == "recovery.connectionLost")
         #expect(service.movementConnection == .unavailable)
         #expect(service.error == nil)
         #expect(!route.canStart)
         #expect(!joystick.canBeginGesture)
+
+        recovery.releaseForInactiveScene()
+        #expect(recovery.connectionState == .unknown)
+        #expect(service.movementConnection == .unavailable)
+        recovery.sceneDidBecomeActive()
+        recovery.requestForegroundCheck()
+        await wait { await probe.count == 2 && recovery.connectionState == .reachable }
+        recovery.releaseForInactiveScene()
     }
 
     @Test func foregroundFreshProbeIsImmediateAndRepeatedActiveIsIdempotent() async throws {

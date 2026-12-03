@@ -66,14 +66,20 @@ struct SessionRefreshTests {
         #expect(after.last == "point")
     }
 
-    @Test func healthyConnectionIsNotPolledAndPathChangeKeepsLastResultWhileChecking() async throws {
+    @Test func healthyConnectionSurvivesForegroundReturnAndPathChangeStillChecks() async throws {
         let f = try fixture()
         #expect(f.service.start())
         await wait { f.service.phase == .ready && !f.service.nativeBusy }
         f.recovery.sceneDidBecomeActive()
         await wait { f.recovery.connectionState == .reachable && !f.recovery.isChecking }
+        f.recovery.releaseForInactiveScene()
+        #expect(f.recovery.connectionState == .reachable)
+        f.recovery.sceneDidBecomeActive()
+        f.recovery.requestForegroundCheck()
         f.monitorClock.advance(by: .seconds(60))
         await Task.yield()
+        #expect(f.recovery.connectionState == .reachable)
+        #expect(!f.recovery.isChecking)
         #expect(await f.probe.count == 1)
         await f.probe.setHeld(true)
         f.recovery.networkPathDidChange()

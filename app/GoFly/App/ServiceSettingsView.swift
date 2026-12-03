@@ -126,16 +126,16 @@ struct ServiceSettingsView: View {
     private var settingsGroups: some View {
         VStack(alignment: .leading, spacing: 20) {
             settingsSection("settings.permissionsAndConnection") {
-                settingsLink(title: "settings.location", value: locationSummary,
+                settingsLink(title: "settings.location", trailing: locationStatusDot,
                              destination: { GoFlyLocationSettingsPage() })
                 settingsDivider
-                settingsLink(title: "settings.network", value: networkSummary,
+                settingsLink(title: "settings.network", trailing: networkStatusDot,
                              destination: { GoFlyNetworkSettingsPage() })
                 settingsDivider
-                settingsLink(title: "settings.vpn", value: goFlyString(recovery.connectionState.settingsStatusKey),
+                settingsLink(title: "settings.vpn", trailing: vpnStatusDot,
                              destination: { GoFlyVPNSettingsPage(recovery: recovery) })
                 settingsDivider
-                settingsLink(title: "settings.pairingFile", value: pairingFileSummary, identifier: "settings.pairingFile",
+                settingsLink(title: "settings.pairingFile", trailing: pairingFileStatusDot, identifier: "settings.pairingFile",
                              destination: {
                                  GoFlyPairingImportView(
                                      context: .settings,
@@ -147,51 +147,98 @@ struct ServiceSettingsView: View {
                                  )
                              })
                 settingsDivider
-                settingsLink(title: "settings.backgroundTitle", value: backgroundSummary, identifier: "settings.background",
+                settingsLink(title: "settings.backgroundTitle", trailing: backgroundStatusDot, identifier: "settings.background",
                              destination: { GoFlyBackgroundSettingsPage(continuation: continuation) })
             }
             settingsSection("settings.preferences") {
-                settingsLink(title: "settings.language", value: GoFlyPreferences.shared.language.title,
+                settingsLink(title: "settings.language", trailing: .text(GoFlyPreferences.shared.language.title),
                              destination: { GoFlyLanguageSettingsPage() })
                 settingsDivider
-                settingsLink(title: "settings.appearance", value: GoFlyPreferences.shared.appearance.title,
+                settingsLink(title: "settings.appearance", trailing: .text(GoFlyPreferences.shared.appearance.title),
                              destination: { GoFlyAppearanceSettingsPage() })
             }
             settingsSection("settings.deviceSection") {
-                settingsLink(title: "settings.device", value: nil,
+                settingsLink(title: "settings.device", trailing: .none,
                              destination: { GoFlyDeviceSettingsPage(service: service, setupMetadata: setupMetadata) })
                 settingsDivider
-                settingsLink(title: "settings.support", value: nil,
+                settingsLink(title: "settings.support", trailing: .none,
                              destination: { GoFlyDeviceSupportSettingsPage() })
             }
         }
     }
 
-    private var networkNeedsAttention: Bool { !network.isWiFiConnected || localNetwork.authorization == .denied }
-    private var pairingFileNeedsAttention: Bool { service.pairingVerification == .pairingRejected }
-    private var vpnNeedsAttention: Bool {
-        switch recovery.connectionState {
-        case .unavailable, .timedOut: true
-        case .unknown, .checking, .reachable: false
+    private enum SettingsRowTrailing {
+        case none
+        case text(String)
+        case statusDot(tone: GoFlyStatusTone?, accessibilityValue: String?)
+    }
+
+    private var locationStatusDot: SettingsRowTrailing {
+        let label = goFlyString(systemStatus.locationStatusKey)
+        guard let enabled = systemStatus.locationServicesEnabled else {
+            return .statusDot(tone: nil, accessibilityValue: label)
         }
+        guard enabled else {
+            return .statusDot(tone: .warning, accessibilityValue: label)
+        }
+        let tone: GoFlyStatusTone? = switch systemStatus.locationAuthorization {
+        case .authorizedAlways, .authorizedWhenInUse: .success
+        case .restricted: .danger
+        case .denied, .notDetermined: nil
+        @unknown default: nil
+        }
+        return .statusDot(tone: tone, accessibilityValue: label)
     }
-    private var pairingFileSummary: String? {
-        if service.pairingVerification == .pairingRejected { return goFlyString("settings.pairingFile.invalid") }
-        if service.pairingVerification == .pairingRequired { return nil }
-        if service.pairingVerified || systemStatus.pairingReady == true { return goFlyString("settings.pairingFile.ready") }
-        return nil
+
+    private var networkStatusDot: SettingsRowTrailing {
+        if !network.isWiFiConnected {
+            return .statusDot(tone: .danger, accessibilityValue: goFlyString("settings.wifi.notConnected"))
+        }
+        if localNetwork.authorization == .denied {
+            return .statusDot(tone: .danger, accessibilityValue: goFlyString("settings.status.denied"))
+        }
+        return .statusDot(tone: .success, accessibilityValue: goFlyString("settings.wifi.connected"))
     }
-    private var networkSummary: String {
-        if !network.isWiFiConnected { return goFlyString("settings.wifi.notConnected") }
-        if localNetwork.authorization == .denied { return goFlyString("settings.status.denied") }
-        return goFlyString("settings.wifi.connected")
+
+    private var vpnStatusDot: SettingsRowTrailing {
+        let tone: GoFlyStatusTone? = switch recovery.connectionState {
+        case .reachable: .success
+        case .unavailable: .warning
+        case .timedOut: .danger
+        case .unknown, .checking: nil
+        }
+        return .statusDot(tone: tone, accessibilityValue: goFlyString(recovery.connectionState.settingsStatusKey))
     }
-    /// Not determined and denied leave the row blank; the location page still names the status.
-    private var locationSummary: String? {
-        let key = systemStatus.locationStatusKey
-        return key == "settings.status.notDetermined" || key == "settings.status.denied" ? nil : goFlyString(key)
+
+    private var pairingFileStatusDot: SettingsRowTrailing {
+        if service.pairingVerification == .pairingRejected {
+            return .statusDot(tone: .danger, accessibilityValue: goFlyString("settings.pairingFile.invalid"))
+        }
+        if service.pairingVerification == .pairingRequired {
+            return .statusDot(tone: .danger, accessibilityValue: goFlyString("setup.pairingImport.notImported"))
+        }
+        if service.pairingVerified || systemStatus.pairingReady == true {
+            return .statusDot(tone: .success, accessibilityValue: goFlyString("settings.pairingFile.ready"))
+        }
+        if systemStatus.pairingReady == false {
+            return .statusDot(tone: .danger, accessibilityValue: goFlyString("setup.pairingImport.notImported"))
+        }
+        return .statusDot(tone: nil, accessibilityValue: goFlyString("settings.status.unknown"))
     }
-    private var backgroundSummary: String { systemStatus.backgroundStatusText }
+
+    private var backgroundStatusDot: SettingsRowTrailing {
+        let label = systemStatus.backgroundStatusText
+        if GoFlyLiveContainerHost.usesSpoofedBundleIdentifier {
+            return .statusDot(tone: nil, accessibilityValue: label)
+        }
+        let tone: GoFlyStatusTone? = switch systemStatus.backgroundRefreshStatus {
+        case .available: .success
+        case .restricted: .danger
+        case .denied: nil
+        @unknown default: nil
+        }
+        return .statusDot(tone: tone, accessibilityValue: label)
+    }
 
     @ViewBuilder
     private func settingsSection<Content: View>(
@@ -220,44 +267,54 @@ struct ServiceSettingsView: View {
 
     private func settingsLink<Destination: View>(
         title titleKey: String,
-        value: String?,
+        trailing: SettingsRowTrailing,
         identifier: String? = nil,
         @ViewBuilder destination: () -> Destination
     ) -> some View {
         NavigationLink {
             destination()
         } label: {
-            settingsRow(titleKey: titleKey, value: value)
+            settingsRow(titleKey: titleKey, trailing: trailing)
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier(identifier ?? "settings.\(titleKey.replacingOccurrences(of: "settings.", with: ""))")
     }
 
-    private func settingsRow(titleKey: String, value: String?) -> some View {
+    private func settingsRow(titleKey: String, trailing: SettingsRowTrailing) -> some View {
         HStack(spacing: 12) {
             GoFlySettingsBadgeIcon(kind: settingsIconKind(for: titleKey))
                 .frame(width: 32, height: 32)
                 .accessibilityHidden(true)
-            GoFlySettingsValueRow {
+            switch trailing {
+            case .text(let value):
+                GoFlySettingsValueRow {
+                    Text(goFlyString(titleKey))
+                        .goFlyFont(GoFlyFont.body)
+                        .foregroundStyle(GoFlyTextColor.primary)
+                        .multilineTextAlignment(.leading)
+                } value: {
+                    Text(value)
+                        .goFlyFont(GoFlyFont.subheadline)
+                        .foregroundStyle(GoFlyTextColor.secondary)
+                }
+            case .statusDot(let tone, _):
                 Text(goFlyString(titleKey))
                     .goFlyFont(GoFlyFont.body)
                     .foregroundStyle(GoFlyTextColor.primary)
                     .multilineTextAlignment(.leading)
-            } value: {
-                if let value {
-                    if (titleKey == "settings.network" && networkNeedsAttention)
-                        || (titleKey == "settings.pairingFile" && pairingFileNeedsAttention)
-                        || (titleKey == "settings.vpn" && vpnNeedsAttention) {
-                        // The outlined toast glyph keeps its own colors and visible "!"; the template alert fills solid.
-                        GoFlyIconLabel(title: value, icon: .toastWarning, iconSize: 22, spacing: 6)
-                            .goFlyFont(GoFlyFont.subheadline)
-                            .foregroundStyle(GoFlyTextColor.warning)
-                    } else {
-                        Text(value)
-                            .goFlyFont(GoFlyFont.subheadline)
-                            .foregroundStyle(GoFlyTextColor.secondary)
-                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                if let tone {
+                    Circle()
+                        .fill(tone.pillDot)
+                        .frame(width: 8, height: 8)
+                        .accessibilityHidden(true)
                 }
+            case .none:
+                Text(goFlyString(titleKey))
+                    .goFlyFont(GoFlyFont.body)
+                    .foregroundStyle(GoFlyTextColor.primary)
+                    .multilineTextAlignment(.leading)
+                    .frame(maxWidth: .infinity, alignment: .leading)
             }
             GoFlyIcon(GoFlySymbols.disclosure)
                 .goFlyIconSize(size: 12, maximum: 16)
@@ -268,6 +325,14 @@ struct ServiceSettingsView: View {
         .padding(.horizontal, 16)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
+        .accessibilityValue(statusAccessibilityValue(for: trailing))
+    }
+
+    private func statusAccessibilityValue(for trailing: SettingsRowTrailing) -> String {
+        if case .statusDot(_, let value) = trailing, let value {
+            return value
+        }
+        return ""
     }
 
     private var settingsDivider: some View {

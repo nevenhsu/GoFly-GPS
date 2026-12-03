@@ -442,12 +442,12 @@ struct GoFlyVPNSettingsPage: View {
         }
         .onAppear {
             status.refresh()
-            if recovery.canCheck { recovery.checkConnection() }
+            recovery.requestForegroundCheck()
         }
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
             issueOpenFailureKey = nil
             status.refresh()
-            if recovery.canCheck { recovery.checkConnection() }
+            recovery.requestForegroundCheck()
         }
     }
 

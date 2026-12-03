@@ -128,14 +128,12 @@ public final class ConnectionRecoveryController: ObservableObject {
         sceneActive = true
         route.sceneDidBecomeActive()
         joystick.sceneDidBecomeActive()
-        // A foreground return is an explicit freshness boundary. It bypasses
-        // the ordinary five-second healthy monitor interval, while still
-        // requiring an actually ready service or a known connection fence.
-        evaluateServiceState(immediate: true)
+        if connectionState != .reachable {
+            evaluateServiceState(immediate: true)
+        }
     }
 
-    /// Wi-Fi, utun or interface changes are a freshness boundary like a
-    /// foreground return: one immediate check, no polling afterwards.
+    /// Wi-Fi, utun or interface changes can recheck even a reachable tunnel.
     public func networkPathDidChange() {
         guard sceneActive else { return }
         positionHold?.heartbeatNow()
@@ -149,7 +147,9 @@ public final class ConnectionRecoveryController: ObservableObject {
         generation &+= 1
         checkTask?.cancel()
         isChecking = false
-        connectionState = .unknown
+        if connectionState != .reachable {
+            connectionState = .unknown
+        }
         checkNoticeVisible = false
         if checkTask == nil {
             route.recoveryProbeDidFinish()
@@ -162,7 +162,7 @@ public final class ConnectionRecoveryController: ObservableObject {
     /// Retain foreground freshness requests until native work and cancelled
     /// probes have drained. An active probe already satisfies the request.
     public func requestForegroundCheck() {
-        guard sceneActive else { return }
+        guard sceneActive, connectionState != .reachable else { return }
         if checkTask != nil && isChecking { return }
         foregroundCheckPending = true
         evaluateServiceState()
@@ -261,16 +261,13 @@ public final class ConnectionRecoveryController: ObservableObject {
         scheduleProbeIfDue(immediate: immediate)
     }
 
-    /// Probes are event-driven: a scene activation or path change asks for an
-    /// immediate check; an unknown or lost connection is re-checked on later
-    /// state changes at most every five seconds; a reachable one is not
-    /// re-checked at all. There is no periodic timer; movement ACKs prove
-    /// liveness while a task runs.
+    /// Probes are event-driven. A path change or activation with an unverified
+    /// tunnel can bypass the five-second delay between ordinary checks.
     private func scheduleProbeIfDue(immediate: Bool = false) {
         guard sceneActive, isAutomaticProbeEligible, checkTask == nil else { return }
-        if !immediate, let lastProbeFinishedAt {
-            guard connectionState != .reachable,
-                  clock.now - lastProbeFinishedAt >= Self.recheckSpacing else { return }
+        if !immediate {
+            guard connectionState != .reachable else { return }
+            if let lastProbeFinishedAt, clock.now - lastProbeFinishedAt < Self.recheckSpacing { return }
         }
         beginProbe(showCheckingNotice: immediate)
     }
@@ -316,7 +313,9 @@ public final class ConnectionRecoveryController: ObservableObject {
                 self.checkNoticeVisible = false
                 self.route.recoveryProbeDidFinish()
                 self.joystick.recoveryProbeDidFinish()
-                if self.sceneActive { self.evaluateServiceState(immediate: true) }
+                if self.sceneActive, self.connectionState != .reachable {
+                    self.evaluateServiceState(immediate: true)
+                }
                 return
             }
             self.checkTask = nil
