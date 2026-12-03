@@ -88,7 +88,7 @@ If you'd rather not use the Mac app, [SideStore](https://sidestore.io) or [AltSt
 
 **Install (SideStore `.ipa` flow)**
 
-1. Download `GoFly-GPS-1.1.4.ipa` and `GoFly-GPS-1.1.4.ipa.sha256` from the [latest release](https://github.com/nevenhsu/GoFly-GPS/releases/tag/v1.1.4), and verify the checksum (must print `OK`):
+1. Download `GoFly-GPS-1.1.4.ipa` and `GoFly-GPS-1.1.4.ipa.sha256` from the [GoFly GPS 1.1.4 release](https://github.com/nevenhsu/GoFly-GPS/releases/tag/v1.1.4) (iOS build 2), and verify the checksum (must print `OK`):
 
    ```sh
    shasum -a 256 -c GoFly-GPS-1.1.4.ipa.sha256

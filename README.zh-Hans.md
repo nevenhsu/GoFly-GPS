@@ -86,7 +86,7 @@ GoFly GPS for Mac 不是定位工具。它用**你的** Xcode 签名 Team 构建
 
 **安装（SideStore `.ipa` 流程）**
 
-1. 从[最新版 Release](https://github.com/nevenhsu/GoFly-GPS/releases/tag/v1.1.4)下载 `GoFly-GPS-1.1.4.ipa` 与 `GoFly-GPS-1.1.4.ipa.sha256`，核对校验码（结果须为 `OK`）：
+1. 从[GoFly GPS 1.1.4 Release](https://github.com/nevenhsu/GoFly-GPS/releases/tag/v1.1.4)（iOS build 2）下载 `GoFly-GPS-1.1.4.ipa` 与 `GoFly-GPS-1.1.4.ipa.sha256`，核对校验码（结果须为 `OK`）：
 
    ```sh
    shasum -a 256 -c GoFly-GPS-1.1.4.ipa.sha256

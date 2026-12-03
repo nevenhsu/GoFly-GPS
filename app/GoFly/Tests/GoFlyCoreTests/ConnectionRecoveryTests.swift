@@ -232,6 +232,57 @@ struct ConnectionRecoveryControllerTests {
         await wait { service.clearState == .confirmed && !service.nativeBusy }
     }
 
+    @Test func stoppedServiceRestartsUsingLastSuccessfulTunnelCheck() async {
+        let device = RecoveryControllerDevice(holdClear: true)
+        let service = ServiceController(service: device)
+        let probe = RecoveryControllerProbe()
+        let route = RouteExecutionController(planner: RecoveryControllerPlanner(), commands: service,
+                                             search: RecoveryControllerSearch())
+        let recovery = ConnectionRecoveryController(service: service, route: route,
+            joystick: JoystickMovementController(commands: service), probe: probe)
+
+        recovery.sceneDidBecomeActive()
+        await wait { recovery.connectionState == .reachable }
+        recovery.startService()
+        await wait { service.phase == .ready && !service.nativeBusy }
+
+        #expect(service.stop())
+        await wait { await device.clearStarted }
+        #expect(recovery.connectionState == .reachable)
+        await device.releaseClear()
+        await wait { service.phase == .stopped && !service.nativeBusy }
+        #expect(recovery.connectionState == .reachable)
+
+        recovery.startService()
+        await wait { service.phase == .ready && !service.nativeBusy }
+        #expect(await probe.count == 1)
+        #expect(recovery.connectionState == .reachable)
+    }
+
+    @Test func startWithUnverifiedTunnelRequiresSuccessfulCheck() async {
+        let service = ServiceController(service: RecoveryControllerDevice())
+        let probe = RecoverySequenceProbe(failures: [.unavailable, nil])
+        let route = RouteExecutionController(planner: RecoveryControllerPlanner(), commands: service,
+                                             search: RecoveryControllerSearch())
+        let recovery = ConnectionRecoveryController(service: service, route: route,
+            joystick: JoystickMovementController(commands: service), probe: probe)
+        // A stopped service with an available admission fence won't probe on
+        // activation. Start must still obtain a result for the unknown status.
+        service.setMovementConnectionAvailable(true)
+        recovery.sceneDidBecomeActive()
+        #expect(recovery.connectionState == .unknown)
+
+        recovery.startService()
+        await wait { recovery.connectionState == .unavailable && !recovery.isChecking }
+        #expect(service.phase == .stopped)
+        #expect(!service.hasAdmittedExplicitOperation)
+
+        recovery.startService()
+        await wait { service.phase == .ready && !service.nativeBusy }
+        #expect(recovery.connectionState == .reachable)
+        #expect(await probe.count == 2)
+    }
+
     @Test func queuedPreparationIsNotReportedAsMovementUncertainty() async throws {
         let device = RecoveryControllerDevice(holdPrepare: true)
         let service = ServiceController(service: device)

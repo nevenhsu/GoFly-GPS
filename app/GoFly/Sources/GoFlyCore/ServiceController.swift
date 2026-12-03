@@ -228,7 +228,10 @@ public final class ServiceController: ObservableObject, RouteCommanding, Joystic
             return "gps.observed"
         }
     }
-    public var canStart: Bool { !nativeBusy && movementAdmissionAllowed && (phase == .stopped || (phase == .ready && hasSimulated && movementAuthority.snapshot.lease == nil)) }
+    var isStartPhaseEligible: Bool {
+        !nativeBusy && (phase == .stopped || (phase == .ready && hasSimulated && movementAuthority.snapshot.lease == nil))
+    }
+    public var canStart: Bool { isStartPhaseEligible && movementAdmissionAllowed }
     public var canStop: Bool {
         !clearScheduled && (phase == .ready || phase == .preparing || phase == .repairRequired || isRecoveringConnection)
     }

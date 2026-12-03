@@ -40,6 +40,7 @@ public final class ConnectionRecoveryController: ObservableObject {
     private var checkTask: Task<Void, Never>?
     private static let recheckSpacing: Duration = .seconds(5)
     private var foregroundCheckPending = false
+    private var startAfterTunnelCheck = false
     private var lastProbeFinishedAt: Duration?
     private var lastObservedPhase: ServicePhase
     private var checkNoticeVisible = false
@@ -67,6 +68,12 @@ public final class ConnectionRecoveryController: ObservableObject {
         subscriptions = [
             service.$phase.sink { [weak self] phase in
                 self?.receiveServicePhase(phase)
+            },
+            service.$error.sink { [weak self] failure in
+                guard failure == .tunnelUnavailable, let self, self.connectionState == .reachable else { return }
+                self.invalidateProbeForSafety()
+                self.lastProbeFinishedAt = self.clock.now
+                self.connectionState = .unavailable
             },
             service.objectWillChange.sink { [weak self] _ in self?.observeDomainMutation() },
             route.objectWillChange.sink { [weak self] _ in self?.observeDomainMutation() },
@@ -123,6 +130,21 @@ public final class ConnectionRecoveryController: ObservableObject {
         sceneActive && !isChecking && checkTask == nil && isManualProbeEligible
     }
 
+    public var canStartService: Bool {
+        guard sceneActive, !automaticRepairInProgress, service.isStartPhaseEligible else { return false }
+        return connectionState == .reachable ? service.canStart : canCheck
+    }
+
+    public func startService() {
+        guard canStartService else { return }
+        if connectionState == .reachable {
+            _ = service.start()
+        } else {
+            startAfterTunnelCheck = true
+            beginProbe(manual: true, showCheckingNotice: true)
+        }
+    }
+
     public func sceneDidBecomeActive() {
         guard !sceneActive else { return }
         sceneActive = true
@@ -144,6 +166,7 @@ public final class ConnectionRecoveryController: ObservableObject {
         cancelAutomaticRepairTask()
         sceneActive = false
         foregroundCheckPending = false
+        startAfterTunnelCheck = false
         generation &+= 1
         checkTask?.cancel()
         isChecking = false
@@ -243,7 +266,8 @@ public final class ConnectionRecoveryController: ObservableObject {
             generation &+= 1
             checkTask?.cancel()
             isChecking = false
-            connectionState = .unknown
+            startAfterTunnelCheck = false
+            if connectionState == .checking { connectionState = .unknown }
             checkNoticeVisible = false
         }
         lastObservedPhase = phase
@@ -324,6 +348,8 @@ public final class ConnectionRecoveryController: ObservableObject {
             self.route.recoveryProbeDidFinish()
             self.joystick.recoveryProbeDidFinish()
             self.lastProbeFinishedAt = self.clock.now
+            let shouldStart = self.startAfterTunnelCheck
+            self.startAfterTunnelCheck = false
             let elapsed = self.clock.now - probeStartedAt
             let elapsedMs = Double(elapsed.components.seconds) * 1000
                 + Double(elapsed.components.attoseconds) / 1e15
@@ -336,6 +362,7 @@ public final class ConnectionRecoveryController: ObservableObject {
                 ])
                 if !self.canRetryAutomaticRepair {
                     self.finishConnectionRecovery()
+                    if shouldStart { _ = self.service.start() }
                 }
             case .failure(let failure):
                 diagnose("tunnel.probe.end", category: .tunnel, level: .error, [
@@ -383,6 +410,7 @@ public final class ConnectionRecoveryController: ObservableObject {
         automaticRepairInProgress = true
         generation &+= 1
         checkTask?.cancel()
+        startAfterTunnelCheck = false
         isChecking = false
         connectionState = recovery.failure == .operationTimedOut ? .timedOut : .unavailable
         checkNoticeVisible = false
@@ -437,11 +465,12 @@ public final class ConnectionRecoveryController: ObservableObject {
     /// reopen movement admission.
     private func invalidateProbeForSafety() {
         foregroundCheckPending = false
+        startAfterTunnelCheck = false
         cancelAutomaticRepairTask()
         generation &+= 1
         checkTask?.cancel()
         isChecking = false
-        connectionState = .unknown
+        if connectionState == .checking { connectionState = .unknown }
         checkNoticeVisible = false
         route.recoveryProbeDidFinish()
         joystick.recoveryProbeDidFinish()

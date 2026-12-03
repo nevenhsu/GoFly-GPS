@@ -46,7 +46,7 @@
 "error.pairingRejected" = "Couldn’t verify pairing file.";
 "error.identityMismatch" = "Pairing is for another device. Repair it in the Mac app.";
 "error.devicePreparationRequired" = "Connect via USB and reinstall with the Mac app.";
-"error.serviceUnavailable" = "Can't reach the device service. Check the VPN tunnel.";
+"error.serviceUnavailable" = "Can't reach the device service. Try again.";
 "error.tunnelUnavailable" = "Can't reach the VPN tunnel. Reconnect LocalDevVPN, then try again.";
 "error.operationTimedOut" = "The device didn't confirm in time. Try again.";
 "error.deviceRequired" = "Needs a prepared iPhone. The Simulator can't run this.";

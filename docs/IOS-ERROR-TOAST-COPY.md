@@ -33,7 +33,7 @@
 | `error.identityMismatch` | 配對資料屬於其他裝置。請在 Mac App 修復。 | Pairing is for another device. Repair it in the Mac app. | 設定／Settings |
 | `error.developerModeRequired` | 請開啟開發者模式，再連接 Mac App 完成準備。 | Turn on Developer Mode, then finish setup in the Mac app. | 設定／Settings |
 | `error.devicePreparationRequired` | 請用 USB 連接 Mac，透過 Mac App 重裝。（標題：需要啟用裝置支援） | Connect via USB and reinstall with the Mac app. (Title: Device support needs activation) | 重試／Retry |
-| `error.serviceUnavailable` | 無法連接裝置服務。請檢查 VPN 通道。 | Can't reach the device service. Check the VPN tunnel. | 重試／Retry |
+| `error.serviceUnavailable` | 無法連接裝置服務。請重試。 | Can't reach the device service. Try again. | 重試／Retry |
 | `error.tunnelUnavailable` | 無法連接 VPN 通道。請重新連接 LocalDevVPN 後再試。 | Can't reach the VPN tunnel. Reconnect LocalDevVPN, then try again. | 重試／Retry |
 | `error.operationTimedOut` | 裝置未在時限內確認，請重試。 | The device didn't confirm in time. Try again. | 重試／Retry |
 | `error.deviceRequired` | 需要已準備的實體 iPhone，模擬器無法執行。 | Needs a prepared iPhone. The Simulator can't run this. | — |

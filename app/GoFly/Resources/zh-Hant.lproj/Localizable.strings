@@ -46,7 +46,7 @@
 "error.pairingRejected" = "無法驗證目前的配對檔。";
 "error.identityMismatch" = "配對資料屬於其他裝置。請在 Mac App 修復。";
 "error.devicePreparationRequired" = "請用 USB 連接 Mac，透過 Mac App 重裝。";
-"error.serviceUnavailable" = "無法連接裝置服務。請檢查 VPN 通道。";
+"error.serviceUnavailable" = "無法連接裝置服務。請重試。";
 "error.tunnelUnavailable" = "無法連接 VPN 通道。請重新連接 LocalDevVPN 後再試。";
 "error.operationTimedOut" = "裝置未在時限內確認，請重試。";
 "error.deviceRequired" = "需要已準備的實體 iPhone，模擬器無法執行。";

@@ -46,7 +46,7 @@
 "error.pairingRejected" = "无法验证当前的配对文件。";
 "error.identityMismatch" = "配对数据属于其他设备。请在 Mac App 修复。";
 "error.devicePreparationRequired" = "请用 USB 连接 Mac，通过 Mac App 重装。";
-"error.serviceUnavailable" = "无法连接设备服务。请检查 VPN 通道。";
+"error.serviceUnavailable" = "无法连接设备服务。请重试。";
 "error.tunnelUnavailable" = "无法连接 VPN 通道。请重新连接 LocalDevVPN 后重试。";
 "error.operationTimedOut" = "设备未在时限内确认，请重试。";
 "error.deviceRequired" = "需要已准备的实体 iPhone，模拟器无法执行。";

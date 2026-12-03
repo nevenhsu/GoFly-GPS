@@ -69,16 +69,16 @@ struct ServiceSettingsView: View {
                 onDismiss: { serviceNoticeDismissed = true }, identifier: "service.error",
                 actionEnabled: !service.nativeBusy, isFloating: true
             )
-        } else if let failure = bannerFailure, !serviceNoticeDismissed, failure.isConnectionFailure,
+        } else if bannerFailure == .tunnelUnavailable, !serviceNoticeDismissed,
            let issue = ConnectionIssue.first(isWiFiConnected: network.isWiFiConnected, checkFailed: true,
                                              localNetworkDenied: localNetwork.authorization == .denied) {
             GoFlyConnectionIssueBanner(issue: issue, identifier: "service.error",
                                        onDismiss: { serviceNoticeDismissed = true })
-        } else if bannerFailure != nil, !serviceNoticeDismissed {
+        } else if let failure = bannerFailure, !serviceNoticeDismissed {
             GoFlyStatusBanner(
                 tone: .danger,
-                title: goFlyString("service.stopFailed.title"),
-                message: goFlyString("service.stopFailed.message"),
+                title: goFlyIssueTitle(for: failure.rawValue),
+                message: goFlyString(failure.rawValue),
                 actionTitle: goFlyString("operation.retry"),
                 onAction: retryBannerFailure,
                 onDismiss: { serviceNoticeDismissed = true },
@@ -112,14 +112,18 @@ struct ServiceSettingsView: View {
             failure = nil
         }
         if service.pairingVerified, failure?.requiresPairingImport == true { return nil }
-        return failure == .operationCancelled ? nil : failure
+        if let failure { return failure == .operationCancelled ? nil : failure }
+        switch recovery.connectionState {
+        case .unavailable, .timedOut: return .tunnelUnavailable
+        default: return nil
+        }
     }
 
     private func retryBannerFailure() {
-        if let operation = service.preparedOperation {
+        if let operation = service.preparedOperation, operation.source != .start {
             _ = service.retryPreparedOperation(id: operation.id)
         } else {
-            _ = service.start()
+            recovery.startService()
         }
     }
 
@@ -396,7 +400,7 @@ struct ServiceSettingsView: View {
             } else if isStop {
                 _ = service.stop()
             } else {
-                _ = service.start()
+                recovery.startService()
             }
         } label: {
             HStack(spacing: 8) {
@@ -436,7 +440,7 @@ struct ServiceSettingsView: View {
     private func actionDisabled(isReset: Bool, isStop: Bool) -> Bool {
         if isReset { return service.nativeBusy }
         if isStop { return !service.canStop }
-        return !service.canStart
+        return !recovery.canStartService
     }
 
     private var status: some View {
