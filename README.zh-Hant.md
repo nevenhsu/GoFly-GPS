@@ -88,15 +88,15 @@ GoFly GPS for Mac 不是定位工具。它用**你的** Xcode 簽名 Team 建置
 
 **安裝（SideStore `.ipa` 流程）**
 
-1. 從[最新版 Release](https://github.com/nevenhsu/GoFly-GPS/releases/latest)下載 `GoFly-GPS-<版本>.ipa` 與同名 `.sha256`，核對校驗碼（結果須為 `OK`）：
+1. 從[最新版 Release](https://github.com/nevenhsu/GoFly-GPS/releases/tag/v1.1.4)下載 `GoFly-GPS-1.1.4.ipa` 與 `GoFly-GPS-1.1.4.ipa.sha256`，核對校驗碼（結果須為 `OK`）：
 
    ```sh
-   shasum -a 256 -c GoFly-GPS-<版本>.ipa.sha256
+   shasum -a 256 -c GoFly-GPS-1.1.4.ipa.sha256
    ```
 
    核對無誤後，把 `.ipa` 傳到 iPhone（AirDrop、iCloud 雲碟或「檔案」App）。
 2. 依下方[流程設定 LiveContainer 與內建 SideStore Nightly](#livecontainer-與內建-sidestore-nightly-安裝設定)，或參考[獨立版 SideStore 的官方安裝說明](https://docs.sidestore.io/docs/installation/install)。
-3. 確認 Wi‑Fi 與 **LocalDevVPN** 仍保持連線，在 SideStore 的 **My Apps → ＋** 選擇剛剛傳入的 `GoFly-GPS-<版本>.ipa`，等待重新簽名與安裝完成（若系統要求，請到「設定 › 一般 › VPN 與裝置管理」信任開發者）。
+3. 確認 Wi‑Fi 與 **LocalDevVPN** 仍保持連線，在 SideStore 的 **My Apps → ＋** 選擇剛剛傳入的 `GoFly-GPS-1.1.4.ipa`，等待重新簽名與安裝完成（若系統要求，請到「設定 › 一般 › VPN 與裝置管理」信任開發者）。
 4. 免費 Apple ID 的簽名約 7 天，請保持 Wi‑Fi 與 LocalDevVPN 連線，定期在 SideStore 重新整理 SideStore 與 GoFly GPS；重新整理會保留 App 內的資料，請勿卸載。
 
 若改用 **AltStore**：依 [AltStore 說明](https://faq.altstore.io/)在電腦安裝 AltServer、在 iPhone 安裝 AltStore，同樣在 **My Apps → ＋** 選擇已核對的 `.ipa` 安裝，並定期重新整理。

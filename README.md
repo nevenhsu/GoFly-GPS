@@ -88,15 +88,15 @@ If you'd rather not use the Mac app, [SideStore](https://sidestore.io) or [AltSt
 
 **Install (SideStore `.ipa` flow)**
 
-1. Download `GoFly-GPS-<version>.ipa` and its matching `.sha256` from the [latest release](https://github.com/nevenhsu/GoFly-GPS/releases/latest), and verify the checksum (must print `OK`):
+1. Download `GoFly-GPS-1.1.4.ipa` and `GoFly-GPS-1.1.4.ipa.sha256` from the [latest release](https://github.com/nevenhsu/GoFly-GPS/releases/tag/v1.1.4), and verify the checksum (must print `OK`):
 
    ```sh
-   shasum -a 256 -c GoFly-GPS-<version>.ipa.sha256
+   shasum -a 256 -c GoFly-GPS-1.1.4.ipa.sha256
    ```
 
    Transfer the verified `.ipa` to your iPhone (AirDrop, iCloud Drive, or the Files app).
 2. Set up [LiveContainer with built-in SideStore (Nightly)](#set-up-livecontainer-with-built-in-sidestore-nightly), or use the [standalone SideStore setup guide](https://docs.sidestore.io/docs/installation/install).
-3. With Wi‑Fi and **LocalDevVPN** connected, open SideStore → **My Apps → +**, choose `GoFly-GPS-<version>.ipa`, and wait for re-signing and installation to finish (trust the developer profile in iOS Settings if prompted).
+3. With Wi‑Fi and **LocalDevVPN** connected, open SideStore → **My Apps → +**, choose `GoFly-GPS-1.1.4.ipa`, and wait for re-signing and installation to finish (trust the developer profile in iOS Settings if prompted).
 4. A free Apple ID signature lasts about 7 days. Keep Wi‑Fi and LocalDevVPN connected and refresh SideStore and GoFly GPS regularly; refreshing keeps your GoFly GPS data (do not uninstall).
 
 If using **AltStore** instead: follow the [AltStore guide](https://faq.altstore.io/) to install AltServer on your computer and AltStore on your iPhone, then choose the verified `.ipa` under **My Apps → +** and keep it refreshed.
