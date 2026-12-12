@@ -29,7 +29,7 @@ D8 的 `route.error.planningFailed` 依 Figma 04 渲染由路線頁浮動 danger
 | `error.developerModeRequired` | 請開啟開發者模式，再連接 Mac App 完成準備。 |
 | `error.devicePreparationRequired` | Mac 安裝版：請用 USB 連接 Mac，透過 Mac App 重裝。側載版：不顯示 toast，改開裝置支援（DDI）modal 下載並啟用（見 IOS-ERROR-TOAST-COPY.md）。（toast 標題：需要啟用裝置支援） |
 | `error.serviceUnavailable` | 無法連接裝置服務。請檢查 VPN 通道。 |
-| `error.tunnelUnavailable` | 無法連接 VPN 通道。請重新連接 LocalDevVPN 後再試。 |
+| `error.tunnelUnavailable` | 無法連接 VPN 通道。請重新連接 Clash Mi 後再試。 |
 | `error.operationTimedOut` | 裝置未在時限內確認，請重試。 |
 | `error.deviceRequired` | 需要已準備的實體 iPhone，模擬器無法執行。 |
 | `error.storageUnavailable` | 無法讀取裝置設定。請檢查儲存空間，並在 Mac App 修復。 |

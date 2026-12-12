@@ -113,7 +113,10 @@ final class NativeDeviceSession: DeviceSession {
             defer { cryptexd_free_installed_cryptex(installed) }
             try check(try ffi("cryptex.installed") { cryptexd_installed_ddi(adapter, handshake, &installed) },
                       .devicePreparationRequired, operation: "cryptexd_installed_ddi")
-            return installed != nil
+            if installed != nil { return true }
+            // Xcode may hold /System/Developer with a Personalized image instead;
+            // it serves the same developer services, and a cryptex cannot be
+            // installed over it, so it counts as prepared.
         }
         return try withImageMounter { client in
             var signature: UnsafeMutablePointer<UInt8>?
@@ -242,7 +245,7 @@ final class NativeDeviceSession: DeviceSession {
     }
 
     /// Best-effort read of system-installed provisioning profiles over
-    /// LocalDevVPN (`misagent_copy_all`). Returns `nil` when LocalDevVPN or
+    /// Clash Mi (`misagent_copy_all`). Returns `nil` when Clash Mi or
     /// pairing is unavailable, and always closes its ephemeral tunnel before
     /// returning so it never interferes with an active location session.
     static func fetchProvisioningProfiles(timeoutSeconds: UInt64 = 5) -> [Data]? {

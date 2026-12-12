@@ -54,16 +54,20 @@ class SetupConfiguration:
         workspace_root: str | Path,
         python_path: str | Path,
         developer_directory: str | Path,
-        project_path: str | Path,
         target_bundle_id: str | None = None,
         target_name: str = TARGET_NAME,
     ) -> "SetupConfiguration":
-        """Explicit source-tree mode for the maintainer-only iOS test script."""
+        """Source-tree runtime for the maintainer-only iOS test script.
+
+        Like the app bundle it installs only the saved, verified IPA, signed
+        through the same empty stub; GoFly is never built from source here.
+        """
+        workspace = Path(workspace_root)
         return cls(
-            resources_root=Path(workspace_root),
+            resources_root=workspace,
             python_path=Path(python_path),
             developer_directory=Path(developer_directory),
-            project_path=Path(project_path),
+            project_path=workspace / "app" / "GoFlyMac" / "SigningStub" / "GoFly.xcodeproj",
             target_bundle_id=target_bundle_id,
             target_name=target_name,
             state_root=_application_support() / "GoFly" / "state",
@@ -76,13 +80,11 @@ class SetupConfiguration:
             raise SetupBridgeError("configuration-invalid")
 
         if self.development_mode:
-            expected_project = self.resources_root / "app" / "GoFly" / "GoFly.xcodeproj"
+            expected_project = self.resources_root / "app" / "GoFlyMac" / "SigningStub" / "GoFly.xcodeproj"
             expected_python = self.resources_root / "work" / "mac-setup-env" / "bin" / "python"
-            expected_native = self.resources_root / "work" / "gofly-ios" / "native" / "libidevice_ffi.a"
         else:
             expected_project = self.resources_root / "SigningStub" / "GoFly.xcodeproj"
             expected_python = self.resources_root / "Python" / "python" / "install" / "bin" / "python3.14"
-            expected_native = None
 
         expected_state = _application_support() / "GoFly" / "state"
         python_is_valid = self.python_path.is_file() and os.access(self.python_path, os.X_OK)
@@ -104,7 +106,6 @@ class SetupConfiguration:
             or self.developer_directory.is_symlink()
             or not self.developer_directory.is_dir()
             or not (self.developer_directory / "usr" / "bin" / "xcodebuild").is_file()
-            or (expected_native is not None and (not expected_native.is_file() or expected_native.is_symlink()))
             or self.state_root != expected_state
             or self.state_root.is_symlink()
             or self.target_name != TARGET_NAME

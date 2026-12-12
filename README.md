@@ -6,7 +6,7 @@
 
 GoFly GPS is an iPhone app for choosing and moving a simulated GPS location on your own device. **GoFly GPS for Mac** installs the iPhone app over USB with your own Apple Account in Xcode and renews its signing so you can keep using it.
 
-[**Download the latest GoFly GPS for Mac (DMG)**](https://github.com/nevenhsu/GoFly-GPS/releases/tag/v1.1.0)
+[**Download the latest GoFly GPS for Mac (DMG)**](https://github.com/nevenhsu/GoFly-GPS/releases/tag/v1.2.0)
 
 **Development status (2026-11-02): GoFly GPS iOS app development is complete.** It supports installation through GoFly GPS for Mac or as an IPA through SideStore / AltStore. Known limitations and remaining verification are listed below.
 
@@ -37,7 +37,38 @@ GoFly GPS is an iPhone app for choosing and moving a simulated GPS location on y
 - **Session status and recovery** — a status pill shows connection state; the app reconnects automatically and lets you retry, stop, or **restore your real GPS**.
 - **Languages** — English, Traditional Chinese and Simplified Chinese.
 
-The device channel uses [LocalDevVPN](https://apps.apple.com/us/app/localdevvpn/id6755608044), installed separately from the App Store.
+## Set up Clash Mi
+
+Starting with 1.2.0, GoFly uses [Clash Mi](https://apps.apple.com/app/clash-mi/id6744321968) by default, with a dedicated Loopback profile. The profile sends TCP connections to `10.7.0.1` back to the iPhone and sends other traffic directly. It requires no proxy server or paid subscription.
+
+**LocalDevVPN still works.** GoFly connects through the same `10.7.0.1` address, so an iPhone that already has LocalDevVPN can keep using it. LocalDevVPN was removed from the App Store, so new users should set up Clash Mi. If LocalDevVPN works for you, you can stay on your current GoFly version and skip 1.2.0.
+
+### Set up on iPhone
+
+Do these steps on the iPhone with **Wi-Fi** connected. Steps 2–6 are needed only once.
+
+1. **Install Clash Mi** from the [App Store](https://apps.apple.com/app/clash-mi/id6744321968). Use version **1.0.34.2000** or later.
+2. **Open the import screen.** Use any one of these:
+   - **From the Mac app:** with the iPhone on USB, click **Open Import on iPhone** on the setup screen. Clash Mi opens on the iPhone with the profile filled in. Unlock the iPhone first.
+   - **From GoFly:** in **Connect VPN Tunnel** during onboarding, or **Settings → VPN Tunnel**, tap **Import Loopback Profile**.
+   - **Manually in Clash Mi:** go to **My Profiles → + → Add Profile Link** (or **Add profile URL**), paste the URL below, and name the profile **GoFly Loopback**.
+
+     ```text
+     https://raw.githubusercontent.com/barismd/BariStore/d1fa8c85faa0cd9a80e0cd4ca34092eaa0086cab/docs/loopback.yaml
+     ```
+3. **Check Core Override.** On the add screen, keep **Core Override** on the built-in override (shown as 內置-覆寫), then tap **Add**. The profile has no DNS settings of its own; without the override, nothing on the iPhone can look up addresses while the VPN is on and maps stay blank.
+4. **Connect.** In **My Profiles**, select **GoFly Loopback**. Return to the Clash Mi home screen and turn on the connection switch.
+5. **Allow the VPN.** When iOS asks to add a VPN configuration, tap **Allow** and enter the iPhone passcode.
+6. **Turn on Always Connected.** In Clash Mi's **App Settings**, turn on **Always Connected** (始終保持連線). The VPN then reconnects on its own after an unexpected drop, such as a network change. If you turn the connection off yourself, it stays off until you turn it on again in Clash Mi.
+7. **Check in GoFly.** Open GoFly and tap **Check connection** in onboarding, or check that **Settings → VPN Tunnel** shows **Connected**. After pairing and device setup are complete, try a teleport and check the location in Apple Maps. Tap **Stop Service** in GoFly when finished.
+
+For later use, tap **Open Clash Mi** in GoFly and connect with the same profile.
+
+### If it does not connect
+
+- **Clash Mi is connected but GoFly is not:** confirm **GoFly Loopback** is selected, Wi-Fi is connected, and **Settings → Privacy & Security → Local Network** allows GoFly. If GoFly runs inside LiveContainer, allow **LiveContainer** there instead. Reconnect Clash Mi and check again.
+- **The map is blank or other apps lose internet:** open the profile in Clash Mi, set **Core Override** to the built-in override (內置-覆寫), and reconnect.
+- **The import screen does not appear:** update Clash Mi to 1.0.34.2000 or later, or import manually.
 
 ## What the Mac app does
 
@@ -51,18 +82,18 @@ GoFly GPS for Mac is not a location tool. It builds the iPhone app with **your**
 | Xcode | Full Xcode from the App Store with the iOS platform installed. GoFly GPS guides you through this on a fresh Mac. |
 | Apple Account | Your own, signed in under Xcode → Settings → Apple Accounts. A free Personal Team works. GoFly GPS never sees your password. |
 | iPhone | iOS 26 or later, unlocked, USB data cable for the first install, **Developer Mode** on, and this Mac trusted. |
-| iPhone app | [LocalDevVPN](https://apps.apple.com/us/app/localdevvpn/id6755608044) installed and allowed to add a VPN. |
+| iPhone app | [Clash Mi](https://apps.apple.com/app/clash-mi/id6744321968) installed with the Loopback profile and allowed to add a VPN. |
 | Network | Needed for Apple signing and map search. |
 
 Free Personal Team signing normally expires after about seven days; keep the Mac app open and it renews automatically, or press **Renew Signing**. Treat the expiry date shown in the Mac app as informational until you have verified it on your own device.
 
 ## Install (DMG)
 
-1. Download `GoFly-GPS-<version>-arm64.dmg` and `GoFly-GPS-<version>-arm64.dmg.sha256` from the [latest Mac release](https://github.com/nevenhsu/GoFly-GPS/releases/tag/v1.1.0) into the same folder.
+1. Download `GoFly-GPS-<version>-arm64.dmg` and `GoFly-GPS-<version>-arm64.dmg.sha256` from the [latest Mac release](https://github.com/nevenhsu/GoFly-GPS/releases/tag/v1.2.0) into the same folder.
 2. Verify the download. The result must be `OK`:
 
    ```sh
-   shasum -a 256 -c GoFly-GPS-1.1.0-arm64.dmg.sha256
+   shasum -a 256 -c GoFly-GPS-1.2.0-arm64.dmg.sha256
    ```
 3. Open the DMG, then **run the installer from Terminal** (double-clicking `install.sh` is blocked by macOS):
 
@@ -72,7 +103,7 @@ Free Personal Team signing normally expires after about seven days; keep the Mac
 
    It installs only `/Applications/GoFly.app`, asks before replacing an existing copy, removes the download quarantine from that app, and opens it. It does not use `sudo`, change Gatekeeper, or touch GoFly GPS data. Type `y` and press **Enter** when asked.
 4. In GoFly GPS for Mac, follow the on-screen steps to prepare Xcode, then connect the iPhone by USB, trust the Mac, and enable Developer Mode. Select the latest IPA from GitHub or choose a local IPA with its matching `.ipa.sig`. After verification, install GoFly GPS.
-5. On the iPhone, trust the developer (Settings → General → VPN & Device Management), install and allow LocalDevVPN, then open GoFly GPS. The Mac app finishes when it reads back the iPhone's confirmation.
+5. On the iPhone, trust the developer (Settings → General → VPN & Device Management), set up the Loopback profile and connect Clash Mi on Wi-Fi, then open GoFly GPS. The Mac app finishes when it reads back the iPhone's confirmation.
 
 The app is ad-hoc signed, **not notarized**, so macOS will not open it by double-click; use the installer above. If you copy the app yourself, run `xattr -dr com.apple.quarantine /Applications/GoFly.app`.
 
@@ -83,21 +114,21 @@ If you'd rather not use the Mac app, [SideStore](https://sidestore.io) or [AltSt
 **Before you start**
 
 - iPhone on iOS 26 or later with **Developer Mode** on.
-- [LocalDevVPN](https://apps.apple.com/us/app/localdevvpn/id6755608044) installed and allowed to add a VPN; stay on Wi‑Fi while using GoFly GPS.
+- [Clash Mi](https://apps.apple.com/app/clash-mi/id6744321968) installed with the Loopback profile and allowed to add a VPN; stay on Wi‑Fi while using GoFly GPS.
 - A computer (and USB data cable) with [iloader](https://github.com/nab138/iloader/releases/latest) for installation and [idevice_pair](https://github.com/jkcoxson/idevice_pair/releases/latest) for pairing.
 
 **Install (SideStore `.ipa` flow)**
 
-1. Download `GoFly-GPS-1.1.4.ipa` and `GoFly-GPS-1.1.4.ipa.sha256` from the [GoFly GPS 1.1.4 release](https://github.com/nevenhsu/GoFly-GPS/releases/tag/v1.1.4) (iOS build 2), and verify the checksum (must print `OK`):
+1. Download `GoFly-GPS-1.2.0.ipa` and `GoFly-GPS-1.2.0.ipa.sha256` from the [GoFly GPS 1.2.0 release](https://github.com/nevenhsu/GoFly-GPS/releases/tag/v1.2.0) (iOS build 1), and verify the checksum (must print `OK`):
 
    ```sh
-   shasum -a 256 -c GoFly-GPS-1.1.4.ipa.sha256
+   shasum -a 256 -c GoFly-GPS-1.2.0.ipa.sha256
    ```
 
    Transfer the verified `.ipa` to your iPhone (AirDrop, iCloud Drive, or the Files app).
 2. Set up [LiveContainer with built-in SideStore (Nightly)](#set-up-livecontainer-with-built-in-sidestore-nightly), or use the [standalone SideStore setup guide](https://docs.sidestore.io/docs/installation/install).
-3. With Wi‑Fi and **LocalDevVPN** connected, open SideStore → **My Apps → +**, choose `GoFly-GPS-1.1.4.ipa`, and wait for re-signing and installation to finish (trust the developer profile in iOS Settings if prompted).
-4. A free Apple ID signature lasts about 7 days. Keep Wi‑Fi and LocalDevVPN connected and refresh SideStore and GoFly GPS regularly; refreshing keeps your GoFly GPS data (do not uninstall).
+3. With Wi‑Fi and **Clash Mi** connected, open SideStore → **My Apps → +**, choose `GoFly-GPS-1.2.0.ipa`, and wait for re-signing and installation to finish (trust the developer profile in iOS Settings if prompted).
+4. A free Apple ID signature lasts about 7 days. Keep Wi‑Fi and Clash Mi connected and refresh SideStore and GoFly GPS regularly; refreshing keeps your GoFly GPS data (do not uninstall).
 
 If using **AltStore** instead: follow the [AltStore guide](https://faq.altstore.io/) to install AltServer on your computer and AltStore on your iPhone, then choose the verified `.ipa` under **My Apps → +** and keep it refreshed.
 
@@ -105,7 +136,7 @@ If using **AltStore** instead: follow the [AltStore guide](https://faq.altstore.
 
 1. Set up [LiveContainer + SideStore Nightly](#set-up-livecontainer-with-built-in-sidestore-nightly) and import the signing certificate. Use a GoFly IPA that includes the LiveContainer Local Network fix.
 2. In **LiveContainer → Apps → +**, select the verified GoFly IPA. Open GoFly from the LiveContainer Apps list.
-3. Connect **LocalDevVPN**, then follow the first-launch steps below. If iOS opens Settings at the Local Network step, enable **Settings → Privacy & Security → Local Network → LiveContainer**, return to GoFly, and tap **Allow** again if needed. If the pairing file picker does not open, enable **Fix File Picker** in GoFly’s settings inside LiveContainer. [LiveContainer install and compatibility guide](https://github.com/LiveContainer/LiveContainer#features--guides)
+3. Connect **Clash Mi**, then follow the first-launch steps below. If iOS opens Settings at the Local Network step, enable **Settings → Privacy & Security → Local Network → LiveContainer**, return to GoFly, and tap **Allow** again if needed. If the pairing file picker does not open, enable **Fix File Picker** in GoFly’s settings inside LiveContainer. [LiveContainer install and compatibility guide](https://github.com/LiveContainer/LiveContainer#features--guides)
 
 **Required LiveContainer app settings.** In LiveContainer, hold GoFly in **Apps** and open **Settings**. Turn on both **Fix Background Processing Tasks** (background routes and wandering) and **Fix File Picker** (pairing file import). Reopen GoFly and start a new run. [LiveContainer compatibility fix](https://github.com/LiveContainer/LiveContainer/issues/1710)
 
@@ -113,16 +144,16 @@ This IPA includes the LiveContainer Local Network fix. Full device validation fo
 
 ### First launch of GoFly GPS
 
-1. In idevice_pair, select this iPhone, choose **Remote Pairing**, and save the file. Transfer it to the iPhone, connect **LocalDevVPN**, then select the `.plist` or `.pairfile` in GoFly GPS under **Import pairing file**. Allow Local Network access if prompted and retry if the first check times out. You can use the same Remote Pairing export from the built-in SideStore setup below.
-2. Allow Location and Local Network, and connect LocalDevVPN. If GoFly GPS prompts to download device support (DDI), follow the on-screen prompt while online and you're ready.
+1. In idevice_pair, select this iPhone, choose **Remote Pairing**, and save the file. Transfer it to the iPhone, connect **Clash Mi**, then select the `.plist` or `.pairfile` in GoFly GPS under **Import pairing file**. Allow Local Network access if prompted and retry if the first check times out. You can use the same Remote Pairing export from the built-in SideStore setup below.
+2. Allow Location and Local Network, and connect Clash Mi. If GoFly GPS prompts to download device support (DDI), follow the on-screen prompt while online and you're ready.
 
-GoFly verifies a Remote Pairing export without a device UDID through LocalDevVPN before saving it. The import flow is pending device validation in this release. The IPA does not need the Mac app; the Mac installer keeps its USB pairing flow. On 2026-11-02, import, teleport, background route movement, and positioning after an iPhone restart were verified on a device installed with SideStore; auto-wander in the background was fixed and device-tested (when a segment ends in the background it keeps running in place while the next road is planned, instead of pausing).
+GoFly verifies a Remote Pairing export without a device UDID through the VPN tunnel before saving it. The import flow is pending device validation in this release. The IPA does not need the Mac app; the Mac installer keeps its USB pairing flow. On 2026-11-02, import, teleport, background route movement, and positioning after an iPhone restart were verified on a device installed with SideStore; auto-wander in the background was fixed and device-tested (when a segment ends in the background it keeps running in place while the next road is planned, instead of pausing).
 
 To build the unsigned IPA and SHA-256 file, run `bash app/GoFly/scripts/package-ipa.sh` on a Mac with Xcode in `/Applications/Xcode.app` and internet access. On the first run (or after the native pin changes) it fetches the pinned idevice commit, downloads the checksum-verified Rust toolchain, and builds the native library under `work/gofly-ios/`; later runs reuse it. Output always goes to `work/dist/ipa/`; an earlier IPA and checksum of the same version move to `work/dist/ipa/archive/<UTC time>/` instead of being overwritten or deleted. The Mac build is unchanged.
 
 ### Set up LiveContainer with built-in SideStore (Nightly)
 
-Download the latest [iloader](https://github.com/nab138/iloader/releases/latest) and [idevice_pair](https://github.com/jkcoxson/idevice_pair/releases/latest) on your computer, and install [LocalDevVPN](https://apps.apple.com/us/app/localdevvpn/id6755608044) on your iPhone. Remote Pairing requires iOS 17.4 or later. GoFly GPS still requires iOS 26 or later.
+Download the latest [iloader](https://github.com/nab138/iloader/releases/latest) and [idevice_pair](https://github.com/jkcoxson/idevice_pair/releases/latest) on your computer, and install [Clash Mi](https://apps.apple.com/app/clash-mi/id6744321968) on your iPhone. Remote Pairing requires iOS 17.4 or later. GoFly GPS still requires iOS 26 or later.
 
 #### Install the Nightly
 
@@ -154,7 +185,7 @@ Fetch and save first, then check **Client Info** again after every fetch because
 #### Sign in, refresh and import the certificate
 
 1. Sign in to built-in SideStore with the same Apple ID you used in iloader and complete two-factor authentication.
-2. Connect **LocalDevVPN**, then open **My Apps → Refresh All** in built-in SideStore and confirm the refresh succeeds.
+2. Connect **Clash Mi**, then open **My Apps → Refresh All** in built-in SideStore and confirm the refresh succeeds.
 3. Quit built-in SideStore. In LiveContainer, go to **Settings → Import Certificate from SideStore** and confirm. The button changes to **Remove Certificate** when the import succeeds.
 4. Open **JIT-Less Mode Diagnose** to confirm the setup status. [Official post-install setup](https://livecontainer.github.io/docs/installation/lc_sidestore#setup-after-installing)
 
@@ -169,13 +200,15 @@ Fetch and save first, then check **Client Info** again after every fetch because
 
 ### 2. Create the automation with a prompt
 
+Before running the automation, select the Loopback profile in Clash Mi and connect once to allow the VPN configuration.
+
 In the Shortcuts app, open **Automation**, create a new automation and paste this prompt:
 
 ```text
 Create an automation shortcut named "LiveContainer Auto Re-sign".
 1. Every day at 10:00 PM.
 2. Get the name (SSID) of the connected Wi‑Fi network. If no name is returned, stop the shortcut.
-3. Turn on the VPN with the LocalDevVPN connect action, then wait 5 seconds.
+3. Add the Clash Mi “ON/OFF” action, set it to “ON”, then wait 5 seconds.
 4. Run the "Refresh All Apps" action
    so LiveContainer's built-in SideStore re-signs and refreshes the apps.
 ```
@@ -207,7 +240,7 @@ After creating the automation, run it manually once. iOS asks you to confirm tha
 
 Paste a GitHub link and one of the prompts below into an AI assistant that can run shell commands (and, ideally, operate your computer):
 
-**Install via the Mac app (DMG):**
+**Route 1: Mac app (DMG) + Clash Mi**
 
 ```text
 Install GoFly GPS for me from https://github.com/nevenhsu/GoFly-GPS.
@@ -222,33 +255,49 @@ Install GoFly GPS for me from https://github.com/nevenhsu/GoFly-GPS.
    only if I confirm.
 4. Open GoFly GPS for Mac and walk me through its steps. I will do Apple sign-in,
    2FA, the Keychain password prompt, iPhone trust, Developer Mode, the VPN
-   permission and the LocalDevVPN install. Never ask me to paste passwords,
+   permission and the Clash Mi install. Never ask me to paste passwords,
    pairing files or tokens into the chat.
-5. Do not uninstall anything or delete app data. If something is interrupted,
+5. When the Mac app reaches the iPhone steps, walk me through the README's
+   "Set up Clash Mi" section: with the iPhone on USB and unlocked, click
+   "Open Import on iPhone" in the Mac app. On the iPhone I keep Core Override
+   on 內置-覆寫, tap Add, select GoFly Loopback, connect, allow the VPN, and
+   turn on Always Connected in Clash Mi's App Settings. Then I open GoFly.
+6. Do not uninstall anything or delete app data. If something is interrupted,
    use the app's "Start over" instead of improvising.
-6. Report what is done, what I still need to do on the iPhone, and any
+7. Report what is done, what I still need to do on the iPhone, and any
    blocker. Installation success does not prove location simulation works;
    say that separately.
 ```
 
-**Install the `.ipa` via SideStore:**
+**Route 2: LiveContainer + SideStore (`.ipa`) + Clash Mi** — no Mac app needed
 
 ```text
-Help me install GoFly GPS on my iPhone via SideStore from https://github.com/nevenhsu/GoFly-GPS.
+Help me install GoFly GPS on my iPhone with LiveContainer, its built-in SideStore,
+and Clash Mi from https://github.com/nevenhsu/GoFly-GPS.
 
 1. Read README.md and docs/AI-INSTALL.md in that repository first.
 2. Do not build from source. Download the latest release's GoFly-GPS-<version>.ipa
    and its .sha256 file into a new empty folder, run `shasum -a 256 -c`, and stop
    if the result is not OK.
-3. Walk me through the README's LiveContainer + SideStore Nightly setup, using
-   idevice_pair for Remote Pairing and configuring Anisette before sign-in.
-   Then help me install the GoFly GPS IPA via SideStore (My Apps -> +) and import
-   this iPhone's Remote Pairing file on first launch of GoFly GPS.
-4. If Apple ID sign-in fails, use the README troubleshooting entry for the app
+3. First walk me through the README's "Set up Clash Mi" section on the iPhone:
+   install Clash Mi, import the GoFly Loopback link manually with Core Override
+   kept on 內置-覆寫, connect, allow the VPN, and turn on Always Connected.
+4. Walk me through the README's "Set up LiveContainer with built-in SideStore
+   (Nightly)" section:
+   a. Install LiveContainer + SideStore (Nightly) with iloader over USB.
+   b. With the iPhone on USB and unlocked, create a Remote Pairing (RPPairing)
+      file in idevice_pair, Validate it, save it, and transfer it to the iPhone.
+   c. Import that file into the built-in SideStore (Settings -> Pairing File
+      Management -> Remote Pairing File) and set it as preferred.
+   d. Configure Anisette before sign-in, sign in, Refresh All with Clash Mi
+      connected, and import the certificate into LiveContainer.
+   e. Install the GoFly GPS IPA in LiveContainer, open it with Clash Mi
+      connected, and import the same Remote Pairing file in GoFly GPS.
+5. If Apple ID sign-in fails, use the README troubleshooting entry for the app
    showing the error (desktop iloader or built-in SideStore).
-5. I will handle Apple ID sign-in, 2FA, iPhone trust, Developer Mode, and VPN
+6. I will handle Apple ID sign-in, 2FA, iPhone trust, Developer Mode, and VPN
    permissions myself. Never ask for passwords, pairing files, or tokens in chat.
-6. Report what is done, what I still need to do on the iPhone, and any
+7. Report what is done, what I still need to do on the iPhone, and any
    blocker. Installation success does not prove location simulation works;
    say that separately.
 ```
@@ -265,12 +314,12 @@ The full runbook for AI assistants is in [docs/AI-INSTALL.md](docs/AI-INSTALL.md
 | No iPhone appears | Use a data cable, unlock the phone, tap Trust, enable Developer Mode (needs a restart). |
 | "The installation check failed" | Press **Check again**. If GoFly GPS is already on the phone, open the device in the sidebar and use **Renew Signing**. |
 | The iPhone app no longer opens | Signing expired. Renew from the Mac app or SideStore / AltStore; data is kept. |
-| LocalDevVPN is on but GoFly GPS cannot continue | Check the VPN is actually connected and allowed, then retry in GoFly GPS. |
+| Clash Mi is on but GoFly GPS cannot continue | Select the Loopback profile and check that the VPN is connected and allowed, then retry in GoFly GPS. |
 | GoFly in LiveContainer shows “Background mode declined” | In LiveContainer, hold **GoFly GPS** on the **Apps** tab, tap **Settings**, then turn on **Fix Background Processing Tasks**. Reopen GoFly and start the route or wander again. If the switch is missing, update [LiveContainer Nightly](https://github.com/LiveContainer/LiveContainer/releases/tag/nightly). |
 | Built-in SideStore sign-in shows HTTP 403 | Turn off **On-Device Anisette**, select a working remote server, then use **Fetch → Save as Overrides** before checking Client Info. [Anisette setup](#configure-anisette-before-signing-in) |
 | Built-in SideStore sign-in shows HTTP 503 | Fetch and save first, then check **Client Info** and change only `macOS;` to `Mac OS X;`. [Anisette setup](#configure-anisette-before-signing-in) |
 | Apple ID sign-in fails in desktop iloader | iloader 2.4.1 may return HTTP 503, and 2.4.2 may return `-22410` or `-23782` on some accounts. The GoFly maintainer used a self-built copy from [iloader PR #1205](https://github.com/nab138/iloader/pull/1205). You can also wait for an [official iloader release](https://github.com/nab138/iloader/releases/latest) with the sign-in fix. |
-| SideStore shows “Operation Failed … unable to reach the device endpoint … `DeviceEndpointNotInitialized`” when installing or refreshing | LocalDevVPN shows connected but SideStore can't reach the iPhone through it. **Restart your iPhone**, reconnect Wi‑Fi and LocalDevVPN, then try again in SideStore. |
+| SideStore shows “Operation Failed … unable to reach the device endpoint … `DeviceEndpointNotInitialized`” when installing or refreshing | Clash Mi shows connected but SideStore can't reach the iPhone through it. **Restart your iPhone**, reconnect Wi‑Fi and Clash Mi, then try again in SideStore. |
 
 ## Build from source
 

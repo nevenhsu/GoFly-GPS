@@ -18,9 +18,9 @@ from pathlib import Path
 from typing import Any, Iterator, Mapping
 
 try:
-    from .setup_protocol import LEGACY_BUNDLE_ID, SetupBridgeError, TARGET_NAME, bundle_id_for_team, normalized_device
+    from .setup_protocol import LEGACY_BUNDLE_ID, SetupBridgeError, TARGET_NAME, bundle_id_matches_team, normalized_device
 except ImportError:  # script execution from the packaged Setup directory
-    from setup_protocol import LEGACY_BUNDLE_ID, SetupBridgeError, TARGET_NAME, bundle_id_for_team, normalized_device
+    from setup_protocol import LEGACY_BUNDLE_ID, SetupBridgeError, TARGET_NAME, bundle_id_matches_team, normalized_device
 
 MAX_JOURNAL_BYTES = 256 * 1024
 # Inventory byteCount values describe external support files, not JSON bytes.
@@ -459,7 +459,7 @@ class JournalStore:
         if not isinstance(team_id, str) or _TEAM_RE.fullmatch(team_id) is None:
             raise SetupBridgeError("storage-unavailable")
         expected_bundle_id = intent.get("targetBundleID")
-        if expected_bundle_id not in {LEGACY_BUNDLE_ID, bundle_id_for_team(team_id)} or intent.get("targetName") != TARGET_NAME:
+        if not (expected_bundle_id == LEGACY_BUNDLE_ID or bundle_id_matches_team(expected_bundle_id, team_id)) or intent.get("targetName") != TARGET_NAME:
             raise SetupBridgeError("storage-unavailable")
         if type(intent.get("allowProvisioningUpdates")) is not bool:
             raise SetupBridgeError("storage-unavailable")

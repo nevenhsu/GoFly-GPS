@@ -113,9 +113,16 @@ final class GoFlySystemStatus: NSObject, ObservableObject, CLLocationManagerDele
         }
     }
 
-    func openLocalDevVPN() {
+    func openClashMi() {
         externalOpenFailed = false
-        GoFlyExternalLinks.openLocalDevVPN { [weak self] opened in
+        GoFlyExternalLinks.openClashMi { [weak self] opened in
+            self?.externalOpenFailed = !opened
+        }
+    }
+
+    func importLoopbackProfile() {
+        externalOpenFailed = false
+        GoFlyExternalLinks.importLoopbackProfile { [weak self] opened in
             self?.externalOpenFailed = !opened
         }
     }
@@ -152,7 +159,7 @@ final class GoFlySystemStatus: NSObject, ObservableObject, CLLocationManagerDele
     /// Skipped for formal Mac installs (`hasSetupMetadata == true`) so their
     /// receipt stays authoritative. For sideloads (standalone SideStore/AltStore
     /// and LiveContainer), reads local `embedded.mobileprovision` + built-in
-    /// SideStore `AltStore.sqlite`, and when LocalDevVPN is reachable also
+    /// SideStore `AltStore.sqlite`, and when Clash Mi is reachable also
     /// queries system-installed provisioning profiles via `misagent`.
     func refreshDeviceSigningInfo(hasSetupMetadata: Bool) {
         guard !hasSetupMetadata else { return }

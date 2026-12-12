@@ -47,7 +47,7 @@
 "error.identityMismatch" = "Pairing is for another device. Repair it in the Mac app.";
 "error.devicePreparationRequired" = "Connect via USB and reinstall with the Mac app.";
 "error.serviceUnavailable" = "Can't reach the device service. Try again.";
-"error.tunnelUnavailable" = "Can't reach the VPN tunnel. Reconnect LocalDevVPN, then try again.";
+"error.tunnelUnavailable" = "Can't reach the VPN tunnel. Reconnect Clash Mi, then try again.";
 "error.operationTimedOut" = "The device didn't confirm in time. Try again.";
 "error.deviceRequired" = "Needs a prepared iPhone. The Simulator can't run this.";
 "error.storageUnavailable" = "Can't read device settings. Check storage, repair in Mac app.";
@@ -63,23 +63,23 @@
 "onboarding.location.openSettings" = "Settings";
 "onboarding.vpn.title" = "Connect VPN tunnel";
 "onboarding.vpn.stepsTitle" = "Connection steps";
-"onboarding.vpn.steps" = "Connect to Wi‑Fi → Open LocalDevVPN → Connect → Return to GoFly\nCellular data alone does not work.";
-"onboarding.vpn.open" = "Open LocalDevVPN";
+"onboarding.vpn.steps" = "Connect to Wi‑Fi, import the Loopback profile in Clash Mi, then connect and return to GoFly.";
+"onboarding.vpn.open" = "Open Clash Mi";
 "onboarding.vpn.appStore" = "Go to App Store";
 "onboarding.vpn.help" = "Connection Guide";
-"onboarding.vpn.help.step1.title" = "Download LocalDevVPN";
-"onboarding.vpn.help.step2.title" = "Open LocalDevVPN";
-"onboarding.vpn.help.step3.title" = "LocalDevVPN: Tap Connect";
+"onboarding.vpn.help.step1.title" = "Download Clash Mi";
+"vpn.importLoopback" = "Import Loopback Profile";
+"onboarding.vpn.help.step3.title" = "Select the Loopback profile and connect";
 "onboarding.vpn.stepLocalNetwork" = "Allow Local Network";
 "onboarding.vpn.help.troubleshooting" = "Still unable to connect?";
-"onboarding.vpn.help.reconnect" = "Check Wi‑Fi and Local Network, reconnect LocalDevVPN, then retry.";
+"onboarding.vpn.help.reconnect" = "Check Wi‑Fi and Local Network, select the Loopback profile in Clash Mi, and reconnect.";
 "onboarding.vpn.help.notChecked" = "Not connected";
 "onboarding.vpn.help.notReachable" = "Connection error";
 "onboarding.vpn.disconnected" = "Not connected";
 "onboarding.vpn.checking" = "Checking…";
 "onboarding.vpn.check" = "Check connection";
 "onboarding.vpn.failureDetail" = "iOS reported";
-"onboarding.vpn.externalOpenFailed" = "Open the App Store and search for LocalDevVPN.";
+"onboarding.vpn.externalOpenFailed" = "Open the App Store and search for Clash Mi.";
 "map.simulatedLocation" = "Confirmed simulated location";
 "map.simulatedLocationWaiting" = "Last simulated location. Waiting for a confirmed location.";
 "search.placeholder" = "Search places, addresses or coordinates";
@@ -447,13 +447,13 @@
 "settings.backgroundTitle" = "Background";
 "settings.background.purpose" = "Routes and Wander can continue simulating GPS in the background. When the system restricts execution, GoFly pauses; return to the app to resume.";
 "settings.background.footerNote" = "Routes and wander continue via system background tasks and pause upon expiry.";
-"settings.vpn.steps" = "Connect iPhone to Wi‑Fi (cellular data alone does not work), open LocalDevVPN, tap Connect, then return to GoFly and check the tunnel.";
+"settings.vpn.steps" = "Connect to Wi‑Fi, select the Loopback profile in Clash Mi, then return to GoFly to check the connection.";
 "settings.vpn.statusSection" = "Status";
 "settings.vpn.actionsSection" = "Actions";
-"settings.vpn.downloadLocalDevVPN" = "Download LocalDevVPN";
+"settings.vpn.downloadClashMi" = "Download Clash Mi";
 "settings.vpn.appStore" = "App Store";
-"settings.vpn.openLocalDevVPN" = "Open LocalDevVPN";
-"settings.vpn.externalOpenFailed" = "Couldn’t open LocalDevVPN. Connect manually, then return.";
+"settings.vpn.openClashMi" = "Open Clash Mi";
+"settings.vpn.externalOpenFailed" = "Couldn’t open Clash Mi. Connect manually, then return.";
 "settings.vpn.check" = "Check";
 "settings.device.pairing" = "Pairing";
 "settings.device.pairingReady" = "Paired";
@@ -501,7 +501,7 @@
 "setup.pairingImport.verifying" = "Verifying…";
 "setup.pairingImport.invalidFormat" = "Choose a Remote Pairing file for this iPhone.";
 "setup.pairingImport.fileUnreadable" = "Couldn’t read file. Choose again.";
-"setup.pairingImport.networkUnavailable" = "Connect LocalDevVPN and allow Local Network (or for LiveContainer).";
+"setup.pairingImport.networkUnavailable" = "Connect Clash Mi and allow Local Network (or for LiveContainer).";
 "setup.pairingImport.pairingRejected" = "This pairing file is no longer valid. Export a new one, then import it.";
 "setup.completed.title" = "Setup complete";
 "setup.completed.message" = "GoFly is ready.";
@@ -555,7 +555,7 @@
 "gallery.sheetRow" = "Recent or favorite place";
 
 "gallery.dangerTitle" = "Can't connect to device service";
-"gallery.dangerMessage" = "Make sure LocalDevVPN is connected, then try again.";
+"gallery.dangerMessage" = "Make sure Clash Mi is connected, then try again.";
 
 "map.searchHint" = "Search places, addresses or coordinates.";
 "placeDetails.copied" = "Coordinates copied";
@@ -647,8 +647,8 @@
 "onboarding.location.deniedTitle" = "Location permission is off";
 "onboarding.vpn.helpLink" = "Connection Guide";
 "onboarding.vpn.step1" = "Connect to Wi‑Fi";
-"onboarding.vpn.step2" = "Open LocalDevVPN";
-"onboarding.vpn.step3" = "LocalDevVPN: Tap Connect";
+"onboarding.vpn.step2" = "Open Clash Mi";
+"onboarding.vpn.step3" = "Select the Loopback profile and connect";
 
 "route.planTitle" = "Plan route";
 "route.roundTripShort" = "Round trip";
@@ -814,7 +814,7 @@
 
 /* Local Network onboarding (R03.a), Network settings */
 "onboarding.localNetwork.title" = "Allow GoFly to use the local network";
-"onboarding.localNetwork.message" = "Needed to reach the device service via LocalDevVPN.";
+"onboarding.localNetwork.message" = "Needed to reach the device service via Clash Mi.";
 "onboarding.localNetwork.allow" = "Allow";
 "onboarding.localNetwork.checkFailed.title" = "Couldn’t check Local Network";
 "onboarding.localNetwork.checkFailed" = "Connect to Wi‑Fi and tap Allow. In LiveContainer, enable Local Network in Settings.";
@@ -830,8 +830,8 @@
 "connection.wifi.message" = "Connect this iPhone to Wi-Fi.";
 "connection.localNetwork.title" = "Local Network not allowed";
 "connection.localNetwork.message" = "Allow Local Network in GoFly’s Settings.";
-"connection.vpn.title" = "LocalDevVPN not connected";
-"connection.vpn.message" = "Open LocalDevVPN and connect.";
+"connection.vpn.title" = "Clash Mi not connected";
+"connection.vpn.message" = "Open Clash Mi and connect.";
 "connection.connect" = "Open";
 
 /* Toast titles: IssueCatalog.titleKey(for:) */
@@ -872,7 +872,7 @@
 "support.download.error.network" = "Couldn't reach server. Check your internet and retry.";
 "support.download.error.invalid" = "The downloaded files were incomplete. Try again later.";
 "support.download.error.storage" = "Not enough storage. Free up space and retry.";
-"support.activate.error.connection" = "Couldn't reach iPhone. Check Wi‑Fi and LocalDevVPN, then retry.";
+"support.activate.error.connection" = "Couldn't reach iPhone. Check Wi‑Fi and Clash Mi, then retry.";
 "support.activate.error.rejected" = "This iPhone didn't activate device support. Try again in a moment.";
 
 /* Settings › Device support (F11) and pairing re-import (F9.a) */

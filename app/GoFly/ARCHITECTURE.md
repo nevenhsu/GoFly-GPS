@@ -144,7 +144,7 @@
 - 漫步規劃何時恢復由 `WanderPlanningCoordinator` 自己決定：它監聽 service、joystick、recovery 與前景生命週期，在「前景、未檢查連線、連線可用」成立時恢復中斷的規劃，並在成立期間一旦搖桿可接手就啟動已 ACK 的起點；離開前景或連線不可用時放棄未提交的規劃，但一段走完、lease 仍在原地等待下一段時，離開前景不取消該規劃（前景與背景換段都原地等待、不暫停 lease，背景任務不中斷；只有規劃最終失敗才暫停並顯示重試，2026-11-02，實機待驗）；第一筆位置一律立即寫入、不等節奏：瞬移本身就是立即寫入；路線開始時準備階段即寫入起點，路線繼續時先立即重寫已確認的位置（不算抵達端點）；道路漫步開始（瞬移到起點後）與每次繼續時也先立即寫入目前所在位置，讓第一個 ACK 馬上確認任務並申請背景任務；先前要等約 1 秒，這段時間離開 App 會因尚無背景任務而暫停（2026-11-02，實機待驗）；開始漫步遇到 Maps 限流（`RoutePlanningThrottled`）會等待重置時間再試，不立即顯示「無法規劃路線」，且每個開始失敗分支都記錄 `wander.startFailed`（原因：noRoute／originTeleportRefused／joystickRefused／originNotSent）與 `wander.startPlanFailed` 錯誤類型（2026-11-02，實機待驗）；漫步偏離道路或完成一段時自行重新規劃。漫步中手動搖桿接管時，手指經過搖桿中心不算放開：箭頭保持最後方向、原地不動，自動漫步不介入；放開後先規劃從箭頭到原目的地的道路，規劃失敗則直線走回目前路線上最近且尚未走過的點並沿原路線繼續，不顯示「無法規劃路線」（2026-11-01，實機待驗）。coordinator、搖桿起點與瞬移維持的防搶 lease 接線改由 runtime（`GoFlyMovementModel`）建立一次，不再由 view 的 onChange 觸發（2026-11-01）。
 - 路線／漫步進行與暫停使用執行模式。路線結束沿用取消路線；漫步結束呼叫 `setWanderEnabled(false)`，沿用取消漫步、保留最後模擬位置；設定的 Stop／Restore 仍是清除定位入口。
 - 啟動先以 Logo 銜接既有 detached setup check，500ms 後才顯示進度；沒有提前建立第二份 runtime。
-- 首次引導與設定共用 `GoFlyVPNHelpPage`、`GoFlyExternalLinks`；URL 依 LocalDevVPN、App Store 順序嘗試，全部失敗才提示手動搜尋。權限只請求 When In Use，不新增背景定位模式。
+- 首次引導與設定共用 `GoFlyVPNHelpPage`、`GoFlyExternalLinks`；「開啟 Clash Mi」使用 `clashmi://`，「匯入 Loopback 設定」使用 `clashmi://install-config` 傳入固定版本的 YAML 並帶 `overwrite=true`（Clash Mi「核心覆寫：內置-覆寫」）。這份 YAML 沒有 `dns` 區段，要靠內建覆寫提供 DNS；不覆寫時整支 iPhone 經由通道都查不到 DNS，地圖空白、其他 App 也無法上網。開啟失敗時轉到 Clash Mi 的 App Store 頁面。匯入和連線由使用者在 Clash Mi 確認，GoFly 回前景後仍以實際端點探測判定。權限只請求 When In Use，不新增背景定位模式。
 - UI 改版不改上述命令與送點不變量，#15 箭頭方向與移動停止根因修復不屬本輪。實作與驗證分開記錄於 `work/gofly-ios/redesign/RESULT.md`。
 
 ## 診斷
@@ -160,7 +160,7 @@
 
 ## VPN 通道需要 Wi‑Fi
 
-GoFly 的端點 `10.7.0.1` 是 iOS 的 remotepairingd（連接埠由 iOS 動態指派並以 Bonjour 公告；2026-11-01 實機為 64088，先前記錄的 49152 只是當時的值，每次檢查前重新探索），LocalDevVPN 只把封包繞回手機本機。2026-10-19 實機觀察：iPhone 只用行動網路時，該服務沒有在聽（連線被拒絕，path 經 utun 已滿足）；連上 Wi‑Fi 後服務出現在 49152，檢查才可能成功。因此引導、設定與錯誤文案都要求先連 Wi‑Fi。飛航模式加 Wi‑Fi 但未加入網路、個人熱點，以及使用中途 Wi‑Fi 中斷的行為尚未驗證。
+GoFly 的端點 `10.7.0.1` 是 iOS 的 remotepairingd（連接埠由 iOS 動態指派並以 Bonjour 公告；2026-11-01 實機為 64088，先前記錄的 49152 只是當時的值，每次檢查前重新探索），Clash Mi 的 Loopback 設定把這個端點的 TCP 連線繞回手機本機。2026-10-19 實機觀察：iPhone 只用行動網路時，該服務沒有在聽（連線被拒絕，path 經 utun 已滿足）；連上 Wi‑Fi 後服務出現在 49152，檢查才可能成功。因此引導、設定與錯誤文案都要求先連 Wi‑Fi。飛航模式加 Wi‑Fi 但未加入網路、個人熱點，以及使用中途 Wi‑Fi 中斷的行為尚未驗證。
 
 ## 路徑取得（2026-10-23）
 

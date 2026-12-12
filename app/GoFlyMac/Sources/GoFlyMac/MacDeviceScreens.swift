@@ -348,8 +348,42 @@ struct MacDeviceDetailScreen: View {
                 restartStageRow("device.d14.waiting", rank: 5)
             }
             .background(GoFlyStyle.surface, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            if stoppedAfterInstall { iPhoneStepsBeforeRestart }
         }
         .frame(maxWidth: 784, alignment: .leading)
+    }
+
+    /// GoFly is already on iPhone; the receipt needs these iPhone steps first,
+    /// above all trusting the developer account (MAC-INSTALLER-SPEC §5.1 D06).
+    private var stoppedAfterInstall: Bool {
+        guard let stage = model.setup?.snapshot?.stage else { return false }
+        return stage == .support || stage == .handoff
+    }
+
+    private var iPhoneStepsBeforeRestart: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(deviceText("device.d14.iphoneSteps.title")).font(GoFlyStyle.font(13, bold: true))
+            VStack(spacing: 0) {
+                ForEach(Array([("setup.activation.trust.title", "setup.activation.trust.detail"),
+                               ("setup.activation.vpn.title", "setup.activation.vpn.detail"),
+                               ("setup.activation.open.title", "device.d14.iphoneSteps.open.detail")].enumerated()),
+                        id: \.offset) { index, item in
+                    if index > 0 { DeviceRule().padding(.leading, 44) }
+                    HStack(alignment: .top, spacing: 16) {
+                        Text(String(index + 1)).font(GoFlyStyle.font(13, bold: true)).frame(width: 12, alignment: .leading)
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(deviceText(item.0)).font(GoFlyStyle.font(13, bold: true))
+                            Text(deviceText(item.1)).font(GoFlyStyle.font(12)).foregroundStyle(GoFlyStyle.muted)
+                                .fixedSize(horizontal: false, vertical: true)
+                            if index == 1 { ClashMiImportControl(model: model).padding(.top, 4) }
+                        }
+                        Spacer(minLength: 0)
+                    }
+                    .padding(.horizontal, 16).padding(.vertical, 12)
+                }
+            }
+            .background(GoFlyStyle.surface, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        }
     }
 
     private func restartStageRow(_ title: String, rank: Int) -> some View {

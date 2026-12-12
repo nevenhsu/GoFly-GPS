@@ -36,7 +36,7 @@ private struct EchoChecker: MacChecking {
         case .registeredDevices:
             #expect(request.teamID == "ABCDE12345")
             payload = ["devices": [["id": "device-a", "name": ""], ["id": "device-z", "name": "Old iPhone"]]]
-        case .ipaRelease, .ipaImport:
+        case .ipaRelease, .ipaImport, .openClashMiImport:
             throw CheckFailure.service("release-unavailable")
         }
         return try JSONSerialization.data(withJSONObject: ["requestID": request.requestID,

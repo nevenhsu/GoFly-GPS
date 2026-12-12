@@ -103,6 +103,7 @@ public enum SetupBootstrapResult: Equatable, Sendable {
 
 public struct SetupAppIdentity: Codable, Equatable, Sendable {
     public static let bundleIDPrefix = "com.neven.gofly."
+    private static let alternateBundleIDSuffix = ".ios"
     public let bundleID: String
     public let build: String
     public let profileSHA256: String
@@ -138,13 +139,16 @@ public struct SetupAppIdentity: Codable, Equatable, Sendable {
     public static func isGoFlyBundleID(_ value: String) -> Bool {
         guard value.hasPrefix(bundleIDPrefix) else { return false }
         let suffix = value.dropFirst(bundleIDPrefix.count)
-        return suffix.utf8.count == 10 && suffix.utf8.allSatisfy {
+        let team = suffix.hasSuffix(alternateBundleIDSuffix)
+            ? suffix.dropLast(alternateBundleIDSuffix.count) : suffix
+        return team.utf8.count == 10 && team.utf8.allSatisfy {
             (48...57).contains($0) || (97...122).contains($0)
         }
     }
 
     public static func bundleID(_ bundleID: String, matchesTeamID teamID: String) -> Bool {
-        bundleID == self.bundleID(forTeamID: teamID)
+        guard let primary = self.bundleID(forTeamID: teamID) else { return false }
+        return bundleID == primary || bundleID == primary + alternateBundleIDSuffix
     }
 }
 

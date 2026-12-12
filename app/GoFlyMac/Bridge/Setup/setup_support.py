@@ -850,6 +850,11 @@ class PinnedSupportAdapter:
             service = service_cls(rsd)
             installed = _run(service.copy_installed())
             if self._ddi(installed) is None:
+                if self._personalized_mounted(rsd):
+                    # Xcode's Personalized image already holds /System/Developer
+                    # and serves the same developer services (§5.1).
+                    version = str(getattr(rsd, "product_version", ""))
+                    return SupportObservation(True, method, version, generation_id, "Personalized", version)
                 runtime_restore = _materialize_cryptex_restore(generation.restore_dir, require_existing=True)
                 result = _run(service.auto_install_ddi(runtime_restore))
                 if result is None:
@@ -868,6 +873,20 @@ class PinnedSupportAdapter:
             with contextlib.suppress(Exception):
                 if tunnel is not None:
                     _run(tunnel.aclose())
+
+    @staticmethod
+    def _personalized_mounted(rsd: Any) -> bool:
+        """Whether the image mounter holds a Personalized image at /System/Developer."""
+        module = importlib.import_module("pymobiledevice3.services.mobile_image_mounter")
+        mounter_cls = getattr(module, "PersonalizedImageMounter", None)
+        if mounter_cls is None:
+            raise _failure("runtime-api-mismatch")
+
+        async def mounted() -> bool:
+            async with mounter_cls(lockdown=rsd) as mounter:
+                return await mounter.is_image_mounted(mounter_cls.IMAGE_TYPE) is True
+
+        return _run(mounted())
 
     def _query_personalized(self, device_id: str, transport: str = "usb") -> SupportObservation:
         with tempfile.TemporaryDirectory(prefix="gofly-setup-support-") as cache_dir:
@@ -912,6 +931,9 @@ class PinnedSupportAdapter:
             ddi = self._ddi(_run(service.copy_installed()))
             version = str(getattr(rsd, "product_version", ""))
             if ddi is None:
+                generation_id = self._observed_generation_id("cryptex") if self._personalized_mounted(rsd) else None
+                if generation_id is not None:
+                    return SupportObservation(True, "cryptex", version, generation_id, "Personalized", version)
                 return SupportObservation(False, "cryptex", version, None, None, None)
             # A query may precede apply-only cache preparation.  Without a
             # selected local BuildIdentity there is no safe version wildcard;

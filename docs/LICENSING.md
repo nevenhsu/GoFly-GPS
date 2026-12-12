@@ -18,7 +18,7 @@ The requested policy is free use without mandatory attribution. **0BSD** is sele
 | Locked Python runtime dependencies | Exact names and versions in [`requirements.txt`](../app/GoFlyMac/requirements.txt); each wheel's declared SPDX expression/classifier, project URL, PyPI source, and bundled license-file path are listed in the DMG's `THIRD-PARTY-NOTICES.md` | Source is acquired from the pinned PyPI project release and/or its recorded upstream repository. The generated metadata inventory is publisher-supplied, not a complete legal audit; entries without a declaration and licenses needing review remain release blockers. |
 | `pylzss==0.3.9` | LGPL-3.0-only per wheel metadata; [pinned PyPI release](https://pypi.org/project/pylzss/0.3.9/) | The corresponding `COPYING` and `COPYING.LESSER` files are retained in its bundled `.dist-info/licenses/`. |
 | `idevice` FFI and other transitive dependencies | Partial exact provenance in [UPSTREAM-LOCALGO.md](../app/GoFly/Legal/UPSTREAM-LOCALGO.md); full audit pending | Do not infer a binary's license from current upstream or call the entire app attribution-free. |
-| LocalDevVPN | Separately installed external app | This repository grants no license to redistribute or re-sign it. |
+| Clash Mi | Separately installed external app | This repository grants no license to redistribute or re-sign it. |
 
 The local DMG build includes `GoFly.app`, `install.sh`, and a generated `THIRD-PARTY-NOTICES.md`. The notice file inventories every installed Python distribution using its wheel metadata and points to retained license files under the app bundle. Obtain corresponding source from the repository plus each pinned upstream release; a public release must provide a matching source archive and DMG checksum. The inventory does not replace checking exact license texts, the native FFI's transitive dependency licenses, Mac app source terms, or distribution obligations.
 
@@ -42,7 +42,7 @@ The repository is therefore **mixed-license**, with 0BSD applied to the listed n
 | 固定版 Python runtime 依賴 | 精確名稱與版本見 [`requirements.txt`](../app/GoFlyMac/requirements.txt)；DMG 的 `THIRD-PARTY-NOTICES.md` 列出各 wheel 宣告的 SPDX expression／分類、專案網址、PyPI 來源及 bundle 授權檔路徑 | 從固定 PyPI 版本及／或所記錄的上游來源庫取得原始碼。產生的 metadata 清單由套件發佈者提供，不等於完整法律稽核；缺少宣告或仍待檢視的授權皆是發行前阻礙。 |
 | `pylzss==0.3.9` | 依 wheel metadata 為 LGPL-3.0-only；[固定 PyPI 版本](https://pypi.org/project/pylzss/0.3.9/) | bundle `.dist-info/licenses/` 保留對應的 `COPYING` 與 `COPYING.LESSER`。 |
 | `idevice` FFI 及間接依賴 | [UPSTREAM-LOCALGO.md](../app/GoFly/Legal/UPSTREAM-LOCALGO.md) 記錄部分精確來源，完整稽核未完成 | 不以上游現況推定既有二進位授權，不宣稱整個 App 免署名。 |
-| LocalDevVPN | 使用者另行安裝的外部 App | 此儲存庫不授予散布或重新簽名該 App 的權利。 |
+| Clash Mi | 使用者另行安裝的外部 App | 此儲存庫不授予散布或重新簽名該 App 的權利。 |
 
 本機 DMG 含 `GoFly.app`、`install.sh` 及產生的 `THIRD-PARTY-NOTICES.md`。notice 依 wheel metadata 列出每個已安裝 Python distribution，並指向 App bundle 內保留的授權檔。原始碼由儲存庫及每個固定上游版本取得；正式公開發行須同時提供對應原始碼封存檔與 DMG 校驗碼。該 metadata 清單不能取代精確授權文字、原生 FFI 間接依賴授權、Mac App 原始碼條款或散布義務的稽核。
 
@@ -66,7 +66,7 @@ The repository is therefore **mixed-license**, with 0BSD applied to the listed n
 | 固定版 Python runtime 依赖 | 精确名称与版本见 [`requirements.txt`](../app/GoFlyMac/requirements.txt)；DMG 的 `THIRD-PARTY-NOTICES.md` 列出各 wheel 声明的 SPDX expression／分类、项目网址、PyPI 来源及 bundle 许可文件路径 | 从固定 PyPI 版本及／或所记录的上游源代码库获取源代码。生成的 metadata 清单由软件包发布者提供，不等于完整法律审查；缺少声明或仍待检查的许可均是发布前阻碍。 |
 | `pylzss==0.3.9` | 按 wheel metadata 为 LGPL-3.0-only；[固定 PyPI 版本](https://pypi.org/project/pylzss/0.3.9/) | bundle `.dist-info/licenses/` 保留对应的 `COPYING` 与 `COPYING.LESSER`。 |
 | `idevice` FFI 及间接依赖 | [UPSTREAM-LOCALGO.md](../app/GoFly/Legal/UPSTREAM-LOCALGO.md) 记录部分精确来源，完整审查未完成 | 不根据上游现状推定现有二进制许可，不宣称整个 App 免署名。 |
-| LocalDevVPN | 用户另行安装的外部 App | 此仓库不授予分发或重新签名该 App 的权利。 |
+| Clash Mi | 用户另行安装的外部 App | 此仓库不授予分发或重新签名该 App 的权利。 |
 
 本地 DMG 包含 `GoFly.app`、`install.sh` 及生成的 `THIRD-PARTY-NOTICES.md`。notice 根据 wheel metadata 列出每个已安装 Python distribution，并指向 App bundle 内保留的许可文件。源代码从仓库及每个固定上游版本获取；正式公开发布须同时提供对应源代码归档与 DMG 校验码。该 metadata 清单不能取代精确许可文本、原生 FFI 间接依赖许可、Mac App 源代码条款或分发义务的审查。
 

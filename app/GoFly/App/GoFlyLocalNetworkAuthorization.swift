@@ -42,7 +42,7 @@ final class GoFlyLocalNetworkAuthorization: ObservableObject, LocalNetworkAuthor
     func markGranted() { store(.granted) }
 
     /// A reachable tunnel proves the permission. A probe that cannot find the device
-    /// service is not evidence it is off (LocalDevVPN may simply not be connected), so
+    /// service is not evidence it is off (Clash Mi may simply not be connected), so
     /// denial comes only from the system's own answer in `requestAuthorization`.
     func observe(_ recovery: ConnectionRecoveryController) {
         recoverySubscription = recovery.$connectionState

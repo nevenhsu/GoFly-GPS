@@ -794,9 +794,6 @@ class PinnedXcodeProcessAdapter:
                 "-sdk", "iphoneos",
                 "-derivedDataPath", str(derived),
                 "CONFIGURATION_BUILD_DIR=" + str(transaction),
-                "GOFLY_NATIVE_DIR=" + str(self.config.resources_root / "native")
-                if not self.config.development_mode
-                else "GOFLY_NATIVE_DIR=" + str(self.config.resources_root / "work" / "gofly-ios" / "native"),
                 "DEVELOPMENT_TEAM=" + team_id,
                 "PRODUCT_BUNDLE_IDENTIFIER=" + target_bundle_id,
                 "GOFLY_BUNDLE_ID=" + target_bundle_id,
@@ -832,6 +829,9 @@ class PinnedXcodeProcessAdapter:
                 # Apple's per-team phone limit needs the user's action, not a retry.
                 if b"maximum number of registered iPhone devices" in output:
                     raise SetupBridgeError("device-limit-reached")
+                # Another Team already registered this Team's App ID (§5.1).
+                if b"cannot be registered to your development team" in output:
+                    raise SetupBridgeError("bundle-id-unavailable")
                 lowered = output.lower()
                 if b"no space left on device" in lowered or b"enospc" in lowered:
                     raise SetupBridgeError("ipa-resign-space-insufficient")
@@ -1863,6 +1863,9 @@ class PinnedPymobiledeviceAdapter:
             expected_transaction = str(uuid.UUID(transaction_id)).lower()
         except (ValueError, AttributeError, TypeError):
             raise SetupBridgeError("transaction-conflict") from None
+        # A removed app took its container, and any unconsumed envelope, with it.
+        if not self.installed(device_id).present:
+            return
         client = None
         service = None
         try:

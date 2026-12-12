@@ -4,7 +4,7 @@ import UIKit
 
 /// The one error toast for a `ConnectionIssue`, shared by onboarding (R04.a),
 /// the VPN settings page and the map. Its button fixes the issue where iOS
-/// allows it: Wi-Fi settings, GoFly's page in Settings, or LocalDevVPN.
+/// allows it: Wi-Fi settings, GoFly's page in Settings, or Clash Mi.
 struct GoFlyConnectionIssueBanner: View {
     let issue: ConnectionIssue
     /// The toast's identifier; the button is `<identifier>.<issue suffix>`.
@@ -42,7 +42,7 @@ func goFlyResolve(_ issue: ConnectionIssue, onOpenFailed: @escaping (String) -> 
             if !opened { onOpenFailed("settings.externalOpenFailed") }
         }
     case .vpnNotConnected:
-        GoFlyExternalLinks.openLocalDevVPN { opened in
+        GoFlyExternalLinks.openClashMi { opened in
             if !opened { onOpenFailed("onboarding.vpn.externalOpenFailed") }
         }
     }

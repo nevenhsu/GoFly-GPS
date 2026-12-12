@@ -34,7 +34,7 @@
 | `error.developerModeRequired` | 請開啟開發者模式，再連接 Mac App 完成準備。 | Turn on Developer Mode, then finish setup in the Mac app. | 設定／Settings |
 | `error.devicePreparationRequired` | 請用 USB 連接 Mac，透過 Mac App 重裝。（標題：需要啟用裝置支援） | Connect via USB and reinstall with the Mac app. (Title: Device support needs activation) | 重試／Retry |
 | `error.serviceUnavailable` | 無法連接裝置服務。請重試。 | Can't reach the device service. Try again. | 重試／Retry |
-| `error.tunnelUnavailable` | 無法連接 VPN 通道。請重新連接 LocalDevVPN 後再試。 | Can't reach the VPN tunnel. Reconnect LocalDevVPN, then try again. | 重試／Retry |
+| `error.tunnelUnavailable` | 無法連接 VPN 通道。請重新連接 Clash Mi 後再試。 | Can't reach the VPN tunnel. Reconnect Clash Mi, then try again. | 重試／Retry |
 | `error.operationTimedOut` | 裝置未在時限內確認，請重試。 | The device didn't confirm in time. Try again. | 重試／Retry |
 | `error.deviceRequired` | 需要已準備的實體 iPhone，模擬器無法執行。 | Needs a prepared iPhone. The Simulator can't run this. | — |
 | `error.storageUnavailable` | 無法讀取裝置設定。請檢查儲存空間，並在 Mac App 修復。 | Can't read device settings. Check storage, repair in Mac app. | 設定／Settings |
@@ -195,5 +195,5 @@ struct GoFlyIssue: Identifiable {
 | `support.download.error.network` | 無法連線至伺服器，請檢查網路後重試。 | Couldn't reach server. Check your internet and retry. |
 | `support.download.error.invalid` | 下載的檔案不完整，請稍後再試。 | The downloaded files were incomplete. Try again later. |
 | `support.download.error.storage` | 儲存空間不足，請釋放空間後重試。 | Not enough storage. Free up space and retry. |
-| `support.activate.error.connection` | 無法連線至 iPhone，請確認 Wi‑Fi 與 LocalDevVPN 後重試。 | Couldn't reach iPhone. Check Wi‑Fi and LocalDevVPN, then retry. |
+| `support.activate.error.connection` | 無法連線至 iPhone，請確認 Wi‑Fi 與 Clash Mi 後重試。 | Couldn't reach iPhone. Check Wi‑Fi and Clash Mi, then retry. |
 | `support.activate.error.rejected` | iPhone 未能啟用裝置支援，請稍後重試。 | This iPhone didn't activate device support. Try again in a moment. |

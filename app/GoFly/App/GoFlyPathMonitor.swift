@@ -4,7 +4,7 @@ import GoFlyCore
 import Network
 
 /// The app's only path monitor. Records Wi-Fi/path changes so a dropped
-/// LocalDevVPN tunnel can be told apart from a native service failure after the
+/// Clash Mi tunnel can be told apart from a native service failure after the
 /// fact, and publishes each distinct path on the main queue for the Wi-Fi
 /// notice and the event-driven connection check. The handler runs on one
 /// serial queue, which owns `lastDescription`.

@@ -47,7 +47,7 @@
 "error.identityMismatch" = "配對資料屬於其他裝置。請在 Mac App 修復。";
 "error.devicePreparationRequired" = "請用 USB 連接 Mac，透過 Mac App 重裝。";
 "error.serviceUnavailable" = "無法連接裝置服務。請重試。";
-"error.tunnelUnavailable" = "無法連接 VPN 通道。請重新連接 LocalDevVPN 後再試。";
+"error.tunnelUnavailable" = "無法連接 VPN 通道。請重新連接 Clash Mi 後再試。";
 "error.operationTimedOut" = "裝置未在時限內確認，請重試。";
 "error.deviceRequired" = "需要已準備的實體 iPhone，模擬器無法執行。";
 "error.storageUnavailable" = "無法讀取裝置設定。請檢查儲存空間，並在 Mac App 修復。";
@@ -63,23 +63,23 @@
 "onboarding.location.openSettings" = "開啟系統設定";
 "onboarding.vpn.title" = "連接 VPN 通道";
 "onboarding.vpn.stepsTitle" = "連線步驟";
-"onboarding.vpn.steps" = "連上 Wi‑Fi → 開啟 LocalDevVPN → Connect → 返回 GoFly\n只用行動網路無法連線。";
-"onboarding.vpn.open" = "開啟 LocalDevVPN";
+"onboarding.vpn.steps" = "連上 Wi‑Fi，在 Clash Mi 匯入並選取 Loopback 設定，連線後返回 GoFly。";
+"onboarding.vpn.open" = "開啟 Clash Mi";
 "onboarding.vpn.appStore" = "前往 App Store";
 "onboarding.vpn.help" = "連線說明";
-"onboarding.vpn.help.step1.title" = "下載 LocalDevVPN";
-"onboarding.vpn.help.step2.title" = "開啟 LocalDevVPN";
-"onboarding.vpn.help.step3.title" = "LocalDevVPN 點連線";
+"onboarding.vpn.help.step1.title" = "下載 Clash Mi";
+"vpn.importLoopback" = "匯入 Loopback 設定";
+"onboarding.vpn.help.step3.title" = "選取 Loopback 設定檔並連線";
 "onboarding.vpn.stepLocalNetwork" = "允許區域網路";
 "onboarding.vpn.help.troubleshooting" = "仍然無法連線？";
-"onboarding.vpn.help.reconnect" = "確認已連 Wi‑Fi 並允許區域網路，在 LocalDevVPN 重連後再檢查。";
+"onboarding.vpn.help.reconnect" = "確認已連上 Wi‑Fi 並允許區域網路，在 Clash Mi 選取 Loopback 設定檔後重新連線。";
 "onboarding.vpn.help.notChecked" = "尚未連線";
 "onboarding.vpn.help.notReachable" = "連線錯誤";
 "onboarding.vpn.disconnected" = "未連接";
 "onboarding.vpn.checking" = "檢查中…";
 "onboarding.vpn.check" = "檢查連線";
 "onboarding.vpn.failureDetail" = "iOS 回報";
-"onboarding.vpn.externalOpenFailed" = "請手動開啟 App Store，搜尋 LocalDevVPN。";
+"onboarding.vpn.externalOpenFailed" = "請手動開啟 App Store，搜尋 Clash Mi。";
 "map.simulatedLocation" = "目前模擬位置";
 "map.simulatedLocationWaiting" = "最後模擬位置，等待位置確認。";
 "search.placeholder" = "搜尋地點、地址或座標";
@@ -447,13 +447,13 @@
 "settings.backgroundTitle" = "背景執行";
 "settings.background.purpose" = "路線與漫步可在背景繼續模擬 GPS。系統限制執行時會暫停，回到 GoFly 後可按繼續。";
 "settings.background.footerNote" = "路線與漫步由系統背景任務延續，到期即暫停。";
-"settings.vpn.steps" = "讓 iPhone 連上 Wi‑Fi（只用行動網路無法使用），開啟 LocalDevVPN，按 Connect，再返回 GoFly 檢查通道。";
+"settings.vpn.steps" = "連上 Wi‑Fi，在 Clash Mi 選取 Loopback 設定檔並連線，再回 GoFly 檢查通道。";
 "settings.vpn.statusSection" = "狀態";
 "settings.vpn.actionsSection" = "操作";
-"settings.vpn.downloadLocalDevVPN" = "下載 LocalDevVPN";
+"settings.vpn.downloadClashMi" = "下載 Clash Mi";
 "settings.vpn.appStore" = "App Store";
-"settings.vpn.openLocalDevVPN" = "開啟 LocalDevVPN";
-"settings.vpn.externalOpenFailed" = "無法開啟 LocalDevVPN，請手動連線後返回。";
+"settings.vpn.openClashMi" = "開啟 Clash Mi";
+"settings.vpn.externalOpenFailed" = "無法開啟 Clash Mi，請手動連線後返回。";
 "settings.vpn.check" = "檢查連線";
 "settings.device.pairing" = "配對狀態";
 "settings.device.pairingReady" = "已配對";
@@ -501,7 +501,7 @@
 "setup.pairingImport.verifying" = "正在驗證…";
 "setup.pairingImport.invalidFormat" = "請選擇這支 iPhone 的遠端配對檔。";
 "setup.pairingImport.fileUnreadable" = "無法讀取檔案，請重新選取。";
-"setup.pairingImport.networkUnavailable" = "請連上 LocalDevVPN 並允許區域網路（LiveContainer 請允許其權限）。";
+"setup.pairingImport.networkUnavailable" = "請連上 Clash Mi 並允許區域網路（LiveContainer 請允許其權限）。";
 "setup.pairingImport.pairingRejected" = "此配對檔已失效，請重新匯出後再匯入。";
 "setup.completed.title" = "設定完成";
 "setup.completed.message" = "GoFly 已準備就緒。";
@@ -555,7 +555,7 @@
 "gallery.sheetRow" = "最近或最愛地點";
 
 "gallery.dangerTitle" = "無法連線到裝置服務";
-"gallery.dangerMessage" = "請確認 LocalDevVPN 已連線後重試。";
+"gallery.dangerMessage" = "請確認 Clash Mi 已連線後重試。";
 
 "map.searchHint" = "搜尋地點、地址或經緯度。";
 "placeDetails.copied" = "已複製座標";
@@ -647,8 +647,8 @@
 "onboarding.location.deniedTitle" = "定位權限未開啟";
 "onboarding.vpn.helpLink" = "連線說明";
 "onboarding.vpn.step1" = "連上 Wi‑Fi";
-"onboarding.vpn.step2" = "開啟 LocalDevVPN";
-"onboarding.vpn.step3" = "LocalDevVPN 點連線";
+"onboarding.vpn.step2" = "開啟 Clash Mi";
+"onboarding.vpn.step3" = "選取 Loopback 設定檔並連線";
 
 "route.planTitle" = "規劃路線";
 "route.roundTripShort" = "來回";
@@ -814,7 +814,7 @@
 
 /* Local Network onboarding (R03.a), Network settings */
 "onboarding.localNetwork.title" = "允許 GoFly 使用區域網路";
-"onboarding.localNetwork.message" = "透過 LocalDevVPN 連接裝置服務需要「區域網路」權限。";
+"onboarding.localNetwork.message" = "透過 Clash Mi 連接裝置服務需要「區域網路」權限。";
 "onboarding.localNetwork.allow" = "允許區域網路";
 "onboarding.localNetwork.checkFailed.title" = "無法確認區域網路權限";
 "onboarding.localNetwork.checkFailed" = "請連上 Wi‑Fi 後再點允許；LiveContainer 請於 iOS 設定開啟區域網路。";
@@ -830,8 +830,8 @@
 "connection.wifi.message" = "請將 iPhone 連上 Wi-Fi。";
 "connection.localNetwork.title" = "區域網路未允許";
 "connection.localNetwork.message" = "請在 GoFly 設定中允許「區域網路」。";
-"connection.vpn.title" = "LocalDevVPN 未連線";
-"connection.vpn.message" = "請開啟 LocalDevVPN 並連線。";
+"connection.vpn.title" = "Clash Mi 未連線";
+"connection.vpn.message" = "請開啟 Clash Mi 並連線。";
 "connection.connect" = "重試";
 
 /* Toast titles: IssueCatalog.titleKey(for:) */
@@ -872,7 +872,7 @@
 "support.download.error.network" = "無法連線至伺服器，請檢查網路後重試。";
 "support.download.error.invalid" = "下載的檔案不完整，請稍後再試。";
 "support.download.error.storage" = "儲存空間不足，請釋放空間後重試。";
-"support.activate.error.connection" = "無法連線至 iPhone，請確認 Wi‑Fi 與 LocalDevVPN 後重試。";
+"support.activate.error.connection" = "無法連線至 iPhone，請確認 Wi‑Fi 與 Clash Mi 後重試。";
 "support.activate.error.rejected" = "iPhone 未能啟用裝置支援，請稍後重試。";
 
 /* Settings › 裝置支援 (F11) and pairing re-import (F9.a) */

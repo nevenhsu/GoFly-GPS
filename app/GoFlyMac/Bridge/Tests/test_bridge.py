@@ -132,6 +132,37 @@ class BridgeTests(unittest.TestCase):
             bridge._validate_request({"requestID": RID, "action": "registeredDevices", "teamID": TEAM_ID,
                                       "deviceID": UDID})
 
+    def test_open_clash_mi_import_launches_clash_mi_with_the_loopback_link(self):
+        instance = bridge.Bridge(self.config(), self.device([]))
+        with mock.patch.object(bridge.Path, "is_file", return_value=True), \
+             mock.patch.object(bridge, "_safe_process", return_value=(0, b"")) as process:
+            result = instance.handle({"requestID": RID, "action": "openClashMiImport", "deviceID": UDID.upper()})
+        self.assertEqual(result["status"], "ok")
+        self.assertEqual(result["payload"], {"opened": True})
+        arguments = process.call_args.args[0]
+        self.assertEqual(arguments[-1], "com.nebula.clashmi")
+        self.assertEqual(arguments[arguments.index("--device") + 1], UDID.upper())
+        self.assertIn("overwrite=true", arguments[arguments.index("--payload-url") + 1])
+
+        def failing(reason):
+            def run(arguments, **_):
+                Path(arguments[arguments.index("--json-output") + 1]).write_text(reason, encoding="utf-8")
+                return 1, b""
+            return run
+
+        for reason, code in (("The requested application com.nebula.clashmi is not installed.", "clashmi-not-installed"),
+                             ("The device is Locked.", "device-locked"),
+                             ("something else", "operation-failed")):
+            with mock.patch.object(bridge.Path, "is_file", return_value=True), \
+                 mock.patch.object(bridge, "_safe_process", side_effect=failing(reason)):
+                result = instance.handle({"requestID": RID, "action": "openClashMiImport", "deviceID": UDID})
+            self.assertEqual(result["code"], code)
+        with self.assertRaisesRegex(bridge.BridgeError, "invalid-request"):
+            bridge._validate_request({"requestID": RID, "action": "openClashMiImport"})
+        with self.assertRaisesRegex(bridge.BridgeError, "invalid-request"):
+            bridge._validate_request({"requestID": RID, "action": "openClashMiImport", "deviceID": UDID,
+                                      "teamID": TEAM_ID})
+
     def test_device_list_keeps_unknown_name_when_the_phone_is_not_trusted(self):
         class Untrusted(FakeDeviceModule):
             async def open_lockdown(self, serial, connection, cache, *, autopair):
@@ -163,7 +194,7 @@ class BridgeTests(unittest.TestCase):
         self.assertEqual(len(client.loop_ids), 1)
 
     def test_vpn_installation_uses_the_actual_bundle_lookup(self):
-        for apps, expected in [({}, False), ({bridge.LOCALDEVVPN_BUNDLE_ID: {}}, True), (None, None)]:
+        for apps, expected in [({}, False), ({bridge.CLASH_MI_BUNDLE_ID: {}}, True), (None, None)]:
             with self.subTest(expected=expected):
                 queried = []
                 class Service:
@@ -182,7 +213,7 @@ class BridgeTests(unittest.TestCase):
                 with mock.patch.dict(sys.modules, {"pymobiledevice3.services.installation_proxy": module}):
                     result = bridge.Bridge(self.config(), device).inspect(UDID, TARGET_BUNDLE_ID)
                 self.assertIs(result["vpnInstalled"], expected)
-                self.assertIn([bridge.LOCALDEVVPN_BUNDLE_ID], queried)
+                self.assertIn([bridge.CLASH_MI_BUNDLE_ID], queried)
                 self.assertIn([TARGET_BUNDLE_ID], queried)
 
     def test_missing_developer_mode_observation_remains_unknown(self):

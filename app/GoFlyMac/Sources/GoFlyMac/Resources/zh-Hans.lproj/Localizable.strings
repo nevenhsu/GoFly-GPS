@@ -82,7 +82,7 @@
 "env.e04.row.waiting" = "等待中…";
 "env.e04.row.detect" = "GoFly 检测 Xcode";
 "env.e04.row.advance" = "安装完成后自动前进";
-"env.e04.banner.title" = "等待时可以先做：在 iPhone 的 App Store 安装 LocalDevVPN";
+"env.e04.banner.title" = "等待时可以先做：在 iPhone 的 App Store 安装 Clash Mi";
 "env.e04.banner.body" = "GoFly 在 iPhone 上需要它才能运行。也可以先准备好 iPhone 数据线。";
 "env.e04.action" = "等待 Xcode…";
 "env.e05.crumb" = "Mac 环境 › Xcode 组件";
@@ -218,6 +218,8 @@
 "device.d14.banner.detail" = "按“重新开始”会重新检查手机，从头重新签名；不会从中断处接续。";
 "device.d14.generic.title" = "这次操作没有完成";
 "device.d14.generic.detail" = "按“重新开始”会重新检查手机，从头执行；不会从中断处接续。";
+"device.d14.iphoneSteps.title" = "GoFly 已在 iPhone 上。按“重新开始”前，请在 iPhone 完成：";
+"device.d14.iphoneSteps.open.detail" = "打开 GoFly 看到首页后，回 Mac 按“重新开始”。";
 "device.d14.support" = "核对配对与设备支持";
 "device.d14.waiting" = "等待 iPhone 回报";
 "device.d14.stage.done" = "完成";
@@ -239,7 +241,7 @@
 "device.signature.remaining" = "剩 %d 天";
 "device.auto-renew.title" = "自动延长签名";
 "device.auto-renew.detail" = "Mac App 开启时，剩不到 4 天会自动执行";
-"device.vpn.title" = "LocalDevVPN";
+"device.vpn.title" = "Clash Mi";
 "device.status.pending" = "待确认";
 "device.status.installed" = "已安装";
 "device.status.notInstalled" = "尚未安装";
@@ -321,9 +323,9 @@
 "setup.keychain.allow" = "允许";
 "setup.keychain.caption" = "先输入 Mac 登录密码，再点“始终允许”；之后更新签名不会再询问。点“拒绝”会让安装失败。";
 "setup.activation.trust.title" = "信任开发者";
-"setup.activation.trust.detail" = "设置 › 通用 › VPN 与设备管理 › 点你的 Apple 账户 › 信任";
-"setup.activation.vpn.title" = "安装 LocalDevVPN";
-"setup.activation.vpn.detail" = "在 App Store 搜索 LocalDevVPN；首次打开时允许添加 VPN";
+"setup.activation.trust.detail" = "设置 › 通用 › VPN 与设备管理 › 点你的 Apple 账号 › 信任。第一次安装或换 Apple 账号后都要做一次。";
+"setup.activation.vpn.title" = "安装 Clash Mi";
+"setup.activation.vpn.detail" = "从 App Store 安装 Clash Mi，导入 Loopback 配置（可用下方按钮在 iPhone 上打开）。在 Clash Mi 选择 GoFly Loopback、打开连接并允许添加 VPN，再到“应用设置”打开“始终保持连接”，之后 VPN 断开会自动重连。";
 "setup.activation.open.title" = "打开 GoFly";
 "setup.activation.open.detail" = "看到 GoFly 首页后，Mac 会自动完成";
 "setup.activation.waiting" = "等待 iPhone 打开 GoFly";
@@ -341,7 +343,7 @@
 "setup.complete.preserved.title" = "iPhone 数据和设置";
 "setup.complete.preserved.value" = "已保留";
 "setup.complete.use.title" = "在 iPhone 上使用";
-"setup.complete.use.value" = "先打开 LocalDevVPN，再打开 GoFly";
+"setup.complete.use.value" = "在 Clash Mi 连接 Loopback 配置，再打开 GoFly";
 "setup.complete.action" = "完成";
 "setup.progress.build" = "构建 GoFly";
 "setup.progress.sign" = "签名";
@@ -367,7 +369,7 @@
 "setup.failure.trust" = "请解锁 iPhone 并确认已信任这台 Mac。";
 "setup.failure.developerMode" = "请在 iPhone 开启开发者模式。";
 "setup.failure.alreadyInstalled" = "已检测到 GoFly。请回到设备页延长签名或更新。";
-"setup.failure.activation" = "尚未读取到 iPhone 的启用回报；完成 iPhone 上的步骤后重新检查。";
+"setup.failure.activation" = "Mac 还没读到 iPhone 的启用回报。请在 iPhone 完成下面的步骤（尤其是信任开发者账号），再按“重新开始”；已装的 GoFly 和数据会保留。";
 "setup.failure.disconnected" = "请重新连接原来的 USB iPhone。";
 "setup.failure.wifi" = "无法确认 Wi-Fi 配对或连接，请改用 USB 延长签名。";
 "auto-renew.sleep-assertion.reason" = "GoFly 正在自动延长签名";
@@ -379,6 +381,7 @@
 "auto-renew.notification.failed.body" = "请打开 GoFly 检查连接，或改用 USB 重新开始。";
 "setup.failure.generic" = "安装尚未完成，请重新检查设备状态。";
 "setup.failure.deviceLimit" = "这个 Apple 账号登记的 iPhone 已达上限，Apple 不会为这台手机签名。请改用已登记在这个账号的 iPhone，或从账号移除一台手机后再试。";
+"setup.failure.bundleIDUnavailable" = "Apple 回报这个账号专属的 GoFly App ID 已被其他账号注册，无法用这个账号签名。请改用其他 Apple 账号。";
 "setup.deviceLimit.title" = "已登记在这个账号的手机（%d 台）";
 "setup.deviceLimit.unnamed" = "iPhone（名称不明）";
 "setup.deviceLimit.note" = "取自这台 Mac 上这个账号的签名描述文件。GoFly 无法从免费账号移除手机；空出名额后按“重新开始”。";
@@ -449,3 +452,11 @@
 "setup.failure.ipaMissing" = "找不到已验证的 GoFly IPA，或它在 Mac 上被修改过。请回到设备页，按“选择其他 IPA…”重新下载或选择 IPA。";
 "ipa.failure.noSpace" = "Mac 存储空间不足，无法下载或保存这个 IPA。请清理磁盘空间后再试。";
 "setup.failure.resignNoSpace" = "Mac 存储空间不足，无法解压或重新签名 GoFly IPA。请清理磁盘空间后按“重新开始”。";
+
+/* Open Clash Mi import on iPhone */
+"clashmi.import.button" = "在 iPhone 上打开导入界面";
+"clashmi.import.opening" = "正在 iPhone 上打开 Clash Mi…";
+"clashmi.import.opened" = "已在 iPhone 打开 Clash Mi。点右上角 ✓ 保存，选择 GoFly Loopback，再打开连接并允许添加 VPN。最后到“应用设置”打开“始终保持连接”。";
+"clashmi.import.notInstalled" = "这台 iPhone 还没有 Clash Mi，请先从 App Store 安装再试一次。";
+"clashmi.import.locked" = "请先解锁 iPhone 再试一次。";
+"clashmi.import.failed" = "Mac 未能在 iPhone 打开 Clash Mi。请改在 GoFly 点“导入 Loopback 配置”。";

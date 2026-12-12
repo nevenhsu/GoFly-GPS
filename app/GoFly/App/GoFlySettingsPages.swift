@@ -369,7 +369,7 @@ struct GoFlyVPNSettingsPage: View {
                 Button(action: { GoFlyExternalLinks.openStore { _ in } }) {
                     GoFlySettingsRow {
                         GoFlySettingsValueRow {
-                            Text(goFlyString("settings.vpn.downloadLocalDevVPN"))
+                            Text(goFlyString("settings.vpn.downloadClashMi"))
                                 .goFlyFont(GoFlyFont.body)
                                 .foregroundStyle(GoFlyTextColor.primary)
                         } value: {
@@ -388,20 +388,13 @@ struct GoFlyVPNSettingsPage: View {
 
                 Divider().padding(.leading, 16)
 
-                Button(action: status.openLocalDevVPN) {
-                    GoFlySettingsRow {
-                        Text(goFlyString("settings.vpn.openLocalDevVPN"))
-                            .goFlyFont(GoFlyFont.body)
-                            .foregroundStyle(GoFlyTextColor.primary)
-                        Spacer(minLength: 8)
-                        GoFlyIcon(GoFlySymbols.disclosure)
-                            .goFlyIconSize(size: 13, maximum: 16)
-                            .foregroundStyle(GoFlyTextColor.secondary)
-                            .accessibilityHidden(true)
-                    }
-                }
-                .buttonStyle(.plain)
-                .accessibilityIdentifier("settings.vpn.open")
+                vpnAction("vpn.importLoopback", identifier: "settings.vpn.importLoopback",
+                          action: status.importLoopbackProfile)
+
+                Divider().padding(.leading, 16)
+
+                vpnAction("settings.vpn.openClashMi", identifier: "settings.vpn.open",
+                          action: status.openClashMi)
             }
 
             Button {
@@ -458,6 +451,23 @@ struct GoFlyVPNSettingsPage: View {
         case .checking: .warning
         case .unknown: .neutral
         }
+    }
+
+    private func vpnAction(_ titleKey: String, identifier: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            GoFlySettingsRow {
+                Text(goFlyString(titleKey))
+                    .goFlyFont(GoFlyFont.body)
+                    .foregroundStyle(GoFlyTextColor.primary)
+                Spacer(minLength: 8)
+                GoFlyIcon(GoFlySymbols.disclosure)
+                    .goFlyIconSize(size: 13, maximum: 16)
+                    .foregroundStyle(GoFlyTextColor.secondary)
+                    .accessibilityHidden(true)
+            }
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier(identifier)
     }
 }
 

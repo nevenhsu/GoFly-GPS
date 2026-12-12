@@ -60,9 +60,9 @@ struct GoFlyVPNHelpPage: View {
                                    showsChevron: true, accessibilityID: "onboarding.vpn.help.step1",
                                    action: openStore)
             separator
-            GoFlyVPNInstructionRow(number: 2, titleKey: "onboarding.vpn.help.step2.title",
+            GoFlyVPNInstructionRow(number: 2, titleKey: "vpn.importLoopback",
                                    showsChevron: true, accessibilityID: "onboarding.vpn.help.step2",
-                                   action: openLocalDevVPN)
+                                   action: importLoopbackProfile)
             separator
             GoFlyVPNInstructionRow(number: 3, titleKey: "onboarding.vpn.help.step3.title",
                                    accessibilityID: "onboarding.vpn.help.step3")
@@ -104,10 +104,10 @@ struct GoFlyVPNHelpPage: View {
         GoFlyExternalLinks.openStore { externalOpenFailed = !$0 }
     }
 
-    private func openLocalDevVPN() {
+    private func importLoopbackProfile() {
         externalOpenFailed = false
         externalOpenFailureKey = "onboarding.vpn.externalOpenFailed"
-        GoFlyExternalLinks.openLocalDevVPN { externalOpenFailed = !$0 }
+        GoFlyExternalLinks.importLoopbackProfile { externalOpenFailed = !$0 }
     }
 }
 

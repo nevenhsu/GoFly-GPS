@@ -253,19 +253,7 @@ struct MacInstallScreen: View {
     private var activationContent: some View {
         HStack(alignment: .top, spacing: 132) {
             VStack(alignment: .leading, spacing: 20) {
-                VStack(spacing: 0) {
-                    if model.selectedTeam?.isFreeProvisioningTeam == true {
-                        instructionRow(number: "1", title: "setup.activation.trust.title",
-                                      detail: "setup.activation.trust.detail")
-                        InstallRule().padding(.leading, 20)
-                    }
-                    instructionRow(number: model.selectedTeam?.isFreeProvisioningTeam == true ? "2" : "1",
-                                  title: "setup.activation.vpn.title", detail: "setup.activation.vpn.detail")
-                    InstallRule().padding(.leading, 20)
-                    instructionRow(number: model.selectedTeam?.isFreeProvisioningTeam == true ? "3" : "2",
-                                  title: "setup.activation.open.title", detail: "setup.activation.open.detail")
-                }
-                .background(GoFlyStyle.surface, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                iPhoneSetupSteps
                 HStack(spacing: 12) {
                     ProgressView().controlSize(.small)
                     Text(installText("setup.activation.waiting"))
@@ -279,6 +267,24 @@ struct MacInstallScreen: View {
             ActivationPhonePreview
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// iPhone steps before Mac can read the activation receipt. Trusting the
+    /// developer is always listed: a new Apple account needs it even when the
+    /// phone already trusted an earlier one.
+    private var iPhoneSetupSteps: some View {
+        VStack(spacing: 0) {
+            instructionRow(number: "1", title: "setup.activation.trust.title", detail: "setup.activation.trust.detail")
+            InstallRule().padding(.leading, 20)
+            VStack(alignment: .leading, spacing: 0) {
+                instructionRow(number: "2", title: "setup.activation.vpn.title", detail: "setup.activation.vpn.detail")
+                ClashMiImportControl(model: model).padding(.leading, 44).padding(.trailing, 20).padding(.bottom, 18)
+                    .padding(.top, -8)
+            }
+            InstallRule().padding(.leading, 20)
+            instructionRow(number: "3", title: "setup.activation.open.title", detail: "setup.activation.open.detail")
+        }
+        .background(GoFlyStyle.surface, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
     }
 
     private var ActivationPhonePreview: some View {
@@ -374,6 +380,12 @@ struct MacInstallScreen: View {
                 registeredDeviceList(devices)
             }
             if setup.failure == .service("developer-untrusted") { trustSteps }
+            if setup.failure == .service("handoff-unknown") {
+                HStack(alignment: .top, spacing: 48) {
+                    iPhoneSetupSteps.frame(width: 420)
+                    ActivationPhonePreview
+                }
+            }
         }
     }
 
@@ -632,6 +644,7 @@ struct MacInstallScreen: View {
             case "handoff-unknown": installText("setup.failure.activation")
             case "device-disconnected": installText("setup.failure.disconnected")
             case "device-limit-reached": installText("setup.failure.deviceLimit")
+            case "bundle-id-unavailable": installText("setup.failure.bundleIDUnavailable")
             case "developer-untrusted": installText("setup.failure.untrusted")
             case "ipa-missing", "ipa-invalid", "ipa-signature-invalid": installText("setup.failure.ipaMissing")
             case "ipa-protocol-unsupported": installText("ipa.failure.protocol")

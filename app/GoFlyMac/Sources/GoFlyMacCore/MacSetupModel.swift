@@ -265,15 +265,21 @@ public final class MacSetupModel {
                 apply()
                 return
             }
-            if action == .preflight, observed?.errorCode == "app-already-installed",
-               restartSourceIdentity?.mode == .install, mode == .install,
-               let identity = pendingTransaction {
+            // Start over follows what is actually on the phone: an app already
+            // there is renewed, and a removed app is installed again over USB.
+            let restartTarget: MacSetupMode? = switch observed?.errorCode {
+            case "app-already-installed" where mode == .install: .renew
+            case "app-not-installed" where mode == .renew && pendingTransaction?.transport == .usb: .install
+            default: nil
+            }
+            if action == .preflight, let restartTarget, restartSourceIdentity?.mode == mode,
+               let identity = pendingTransaction, restartSourceIdentity?.teamID == identity.teamID {
                 do {
                     pendingTransaction = try MacSetupTransactionIdentity(
                         setupID: identity.setupID, deviceID: identity.deviceID,
-                        mode: .renew, transport: identity.transport, teamID: identity.teamID
+                        mode: restartTarget, transport: identity.transport, teamID: identity.teamID
                     )
-                    mode = .renew
+                    mode = restartTarget
                     snapshot = nil
                     failure = nil
                     isBusy = false

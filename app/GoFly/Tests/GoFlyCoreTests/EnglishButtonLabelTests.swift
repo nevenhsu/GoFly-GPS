@@ -2,7 +2,7 @@ import Foundation
 import Testing
 
 /// Button labels stay one English word so they never wrap or overflow their capsule.
-/// Exception (2026-10-31, user request): the two "Open LocalDevVPN" buttons name the app they open.
+/// The "Open Clash Mi" buttons name the external app they open.
 /// Exception (2026-11-02, user request): R04's full-width "Check connection" is two words on purpose.
 struct EnglishButtonLabelTests {
     private static let buttonKeys = [

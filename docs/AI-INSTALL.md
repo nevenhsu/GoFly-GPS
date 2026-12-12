@@ -1,6 +1,8 @@
 # AI installation runbook
 
-Read the [README](../README.md) and applicable workspace rules first. Use the current [Mac DMG release](https://github.com/nevenhsu/GoFly-GPS/releases/tag/v1.0.12) or [iOS IPA release](https://github.com/nevenhsu/GoFly-GPS/releases/latest) for end-user installs; build from source only when requested. If only a repository URL is provided, default to the Mac app route. Follow an explicit request for AltStore or SideStore instead.
+Read the [README](../README.md) and applicable workspace rules first. Use the current [Mac DMG release](https://github.com/nevenhsu/GoFly-GPS/releases/latest) or [iOS IPA release](https://github.com/nevenhsu/GoFly-GPS/releases/latest) for end-user installs; build from source only when requested. If only a repository URL is provided, default to the Mac app route. Follow an explicit request for AltStore or SideStore instead.
+
+GoFly 1.2.0 and later use Clash Mi by default. LocalDevVPN still connects through the same `10.7.0.1` address: if the user's iPhone already uses LocalDevVPN, do not replace it, and the user may stay on an earlier GoFly version.
 
 ## Mac app
 
@@ -21,7 +23,12 @@ The Mac app signs and installs GoFly GPS, delivers this iPhone's pairing and req
 
    Do not double-click the script, use `sudo`, or disable Gatekeeper. The app is ad-hoc signed and not notarized. The installer asks before replacing `/Applications/GoFly.app`; the user types `y` and presses Enter.
 4. Follow the Mac app's setup screens. Verify the intended USB iPhone and signing Team, then install or renew. The user handles Apple sign-in, 2FA, Keychain prompts, device trust, Developer Mode, and developer trust.
-5. On the iPhone, install [LocalDevVPN](https://apps.apple.com/us/app/localdevvpn/id6755608044), allow VPN setup, and open GoFly GPS. Wait for the Mac app to confirm installation, pairing import, and device preparation.
+5. On the iPhone, follow [Set up Clash Mi](../README.md#set-up-clash-mi):
+   - The user installs Clash Mi 1.0.34.2000 or later from the App Store.
+   - With the iPhone on USB and unlocked, click **Open Import on iPhone** in the Mac app. It opens Clash Mi's add screen with the GoFly Loopback profile filled in. If it reports that Clash Mi is not installed or the iPhone is locked, have the user fix that and click again.
+   - The user keeps **Core Override** on 內置-覆寫 (built-in override) and taps **Add**. Without it the profile has no DNS and the map stays blank.
+   - The user selects **GoFly Loopback**, turns on the connection, allows the VPN configuration, and turns on **Always Connected** (始終保持連線) in Clash Mi's App Settings. The Mac cannot toggle Clash Mi settings or its connection.
+   - Then the user opens GoFly GPS. Wait for the Mac app to confirm installation, pairing import, and device preparation.
 
 For an existing app, use renewal without uninstalling. After an interruption, use **Start over**. Mac setup completion does not prove VPN connectivity or location simulation.
 
@@ -32,7 +39,7 @@ Both tools use the same unsigned IPA and the user's own Apple ID. This route doe
 ### Prerequisites
 
 - iPhone on iOS 26+ with **Developer Mode** enabled (**Settings → Privacy & Security → Developer Mode**, requires a restart).
-- [LocalDevVPN](https://apps.apple.com/us/app/localdevvpn/id6755608044) installed from the App Store and allowed to add a VPN configuration; Wi-Fi available.
+- [Clash Mi with the Loopback profile](../README.md#set-up-clash-mi) on iPhone, with permission to add a VPN configuration and access to Wi-Fi. Set up the profile manually from the guide if GoFly has not been installed yet.
 - A computer with [iloader](https://github.com/nab138/iloader/releases/latest), [idevice_pair](https://github.com/jkcoxson/idevice_pair/releases/latest), and a USB data cable.
 
 ### SideStore (.ipa) step-by-step
@@ -50,18 +57,18 @@ Both tools use the same unsigned IPA and the user's own Apple ID. This route doe
    - If the user prefers standalone SideStore, follow the [official SideStore setup guide](https://docs.sidestore.io/docs/installation/install).
 
 3. **Install GoFly GPS in SideStore:**
-   - Confirm Wi-Fi and **LocalDevVPN** are connected.
+   - Confirm Wi-Fi and **Clash Mi** are connected.
    - In SideStore, go to **My Apps → +** and select `GoFly-GPS-<version>.ipa`.
    - Wait for SideStore to re-sign and install GoFly GPS. Trust the developer profile in iOS Settings if prompted.
 
 4. **First launch of GoFly GPS:**
    - Export this iPhone’s **Remote Pairing** file using idevice_pair and transfer it to the iPhone. You can reuse the Remote Pairing file from the Nightly setup.
-   - Connect **LocalDevVPN**, open GoFly GPS, tap **Import pairing file**, and select the exported `.plist` or `.pairfile`. Allow GoFly’s **Local Network** access if prompted and retry if the first check times out. For a file without a UDID, GoFly verifies the local iPhone before saving.
+   - Connect **Clash Mi**, open GoFly GPS, tap **Import pairing file**, and select the exported `.plist` or `.pairfile`. Allow GoFly’s **Local Network** access if prompted and retry if the first check times out. For a file without a UDID, GoFly verifies the local iPhone before saving.
    - Follow the remaining onboarding steps to allow **Location** access and check the VPN connection. Importing a Remote Pairing file without a UDID requires an IPA that includes this change.
    - SideStore does not mount Developer Disk Image (DDI); if GoFly GPS prompts for device support (DDI), follow the in-app download prompt while online.
 
 5. **Keep signing refreshed:**
-   - Free Apple ID signing normally lasts about seven days. Keep Wi-Fi and LocalDevVPN connected and refresh SideStore and GoFly GPS in SideStore before expiry. Refreshing preserves existing app data (favorites, saved routes, preferences); do not uninstall.
+   - Free Apple ID signing normally lasts about seven days. Keep Wi-Fi and Clash Mi connected and refresh SideStore and GoFly GPS in SideStore before expiry. Refreshing preserves existing app data (favorites, saved routes, preferences); do not uninstall.
 
 ### Apple ID sign-in errors
 
@@ -69,7 +76,7 @@ For built-in SideStore, follow the [README Anisette sequence](../README.md#confi
 
 ### SideStore cannot reach the device (DeviceEndpointNotInitialized)
 
-If installing or refreshing in SideStore shows "Operation Failed … SideStore is unable to reach the device endpoint … `DeviceEndpointNotInitialized`", LocalDevVPN is up but SideStore cannot reach the iPhone through it. **Restart the iPhone**, reconnect Wi‑Fi and **LocalDevVPN**, then retry in SideStore (confirmed on 2026-11-23). Do not delete SideStore or reset the pairing file.
+If installing or refreshing in SideStore shows "Operation Failed … SideStore is unable to reach the device endpoint … `DeviceEndpointNotInitialized`", Clash Mi is up but SideStore cannot reach the iPhone through it. **Restart the iPhone**, reconnect to Wi‑Fi, select the Loopback profile and connect in **Clash Mi**, then retry in SideStore. Do not delete SideStore or reset the pairing file.
 
 ### AltStore (.ipa)
 
@@ -81,7 +88,7 @@ If installing or refreshing in SideStore shows "Operation Failed … SideStore i
 
 1. Follow the [Nightly setup](../README.md#set-up-livecontainer-with-built-in-sidestore-nightly), including importing the signing certificate. Verify the checksum of a GoFly IPA that includes the LiveContainer Local Network fix.
 2. Select the IPA in **LiveContainer → Apps → +** and launch GoFly from that Apps list.
-3. Connect LocalDevVPN and complete the pairing import and onboarding in GoFly. For permission changes use **Settings → Privacy & Security → Local Network → LiveContainer**. If Files cannot open from GoFly, enable **Fix File Picker** for GoFly in LiveContainer. [LiveContainer installation and compatibility](https://github.com/LiveContainer/LiveContainer#features--guides)
+3. Connect Clash Mi and complete the pairing import and onboarding in GoFly. For permission changes use **Settings → Privacy & Security → Local Network → LiveContainer**. If Files cannot open from GoFly, enable **Fix File Picker** for GoFly in LiveContainer. [LiveContainer installation and compatibility](https://github.com/LiveContainer/LiveContainer#features--guides)
 4. For background routes and wandering, hold GoFly GPS in **LiveContainer → Apps**, open **Settings**, and enable **Fix Background Processing Tasks**. Reopen GoFly and start the movement again. [LiveContainer background compatibility](https://github.com/LiveContainer/LiveContainer/issues/1710)
 5. Verify that the guest can launch, import this iPhone’s pairing file, pass Local Network and VPN checks, prepare DDI, and reach the map. Treat location simulation and background operation as separate device checks.
 
@@ -128,7 +135,7 @@ When `work/gofly-ios/native` is missing or was built from a different `upstream.
 
 ### Install or renew through the Mac producer
 
-Use `scripts/install-ios-test.sh`, which shares the formal Mac setup producer. Never substitute an install-only Xcode or `devicectl` command.
+Use `scripts/install-ios-test.sh`, which shares the formal Mac setup producer. Never substitute an install-only Xcode or `devicectl` command. Like GoFly Mac, it installs only a signed GoFly IPA re-signed with the selected Team; it never builds GoFly from source. Pass `--ipa <path>` (with `<path>.sig` beside it) to save that IPA first; without it, the IPA already saved by GoFly Mac is installed.
 
 1. Verify the connected USB iPhone. Read the current Xcode Team using `defaults read com.apple.dt.Xcode IDEProvisioningTeamByIdentifier`; pass the verified 10-character Team explicitly. If none or several are found, ask the user. Never hardcode or switch Teams to force success.
 2. Run read-only preflight, then apply only within the user's installation authorization. Use `install` for first installation and `renew` for an existing app. Include `--allow-provisioning-updates` on **both** commands only when authorized:
@@ -142,7 +149,7 @@ Use `scripts/install-ios-test.sh`, which shares the formal Mac setup producer. N
 
 The pinned USB adapter needs `/var/run/usbmuxd`; restricted access can misreport `PermissionError` as `device-disconnected`. Where Codex requires and supports escalation, use `sandbox_permissions: "require_escalated"` from preflight onward. If access is denied, stop and report it; do not use `sudo` or another install path.
 
-Renewal preserves data only for the same Team-scoped Bundle ID. The old `com.neven.gofly` is a separate app with no automatic migration.
+Renewal preserves data only for the same Team-scoped Bundle ID (new installs use `com.neven.gofly.<teamid>.ios`; an app already installed as `com.neven.gofly.<teamid>` keeps that ID). The old `com.neven.gofly` is a separate app with no automatic migration.
 
 After an interruption, start with a new preflight/setupID, then apply. The producer archives the single unfinished global transaction; reusing its setupID returns `transaction-conflict`. Old archived transaction products and histories are reclaimed automatically after a successful setup under the same operation lock: products first, then whole transactions outside both the latest 10 eligible archives and the last 90 days. Existing archives follow the same rules on the next successful setup. Current setup, its Wi-Fi pairing source, each device's latest completed archive, pending handoff files, unrecognized staging at the transaction root, and unknown transaction states are protected. Archived Mac-local `.support.<24-hex>.staging` and `.support.actual.<24-hex>.staging` directories and all staging inside rebuildable product directories are reclaimable. Nested staging in other directories does not by itself block product pruning; unlisted top-level contents still block whole-transaction deletion. `xcodebuild-error.txt` is reclaimed with eligible archived transactions. Symlinks and unexpected types are skipped and recorded. Cleanup failures do not fail installation and are retried at the next successful setup; interrupted `.deleting-*` directories require the durable retention intent, independent of the rotating 1000-line summary log. No phone files, activation receipts, installed apps, or user data are changed by retention. No manual cleanup is needed or allowed: do not manually remove journals, transaction directories, pairing data, receipts, or the app. An `incoming.plist.consuming` claim or uncertain replacement must fail closed. Recovery details: [Mac installer spec §5.4](MAC-INSTALLER-SPEC.md).
 

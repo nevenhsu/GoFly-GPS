@@ -63,23 +63,46 @@ _STAGES = frozenset({"preflight", "artifact", "pairing", "install", "support", "
 _OUTCOMES = frozenset({"ready", "inProgress", "confirmed", "unknown", "failed"})
 
 
-def bundle_id_for_team(team_id: str) -> str:
+# Every Team signs GoFly under its own Bundle ID. New installs use
+# com.neven.gofly.<teamid>.ios; an app already installed under the earlier
+# com.neven.gofly.<teamid> keeps that ID so renewal preserves its data (§5.1).
+ALTERNATE_BUNDLE_SUFFIX = ".ios"
+
+
+def legacy_bundle_id_for_team(team_id: str) -> str:
     if not isinstance(team_id, str) or TEAM_RE.fullmatch(team_id) is None:
         raise SetupBridgeError("invalid-request")
     return BUNDLE_ID_PREFIX + team_id.lower()
 
 
+def bundle_id_for_team(team_id: str) -> str:
+    """The Bundle ID a new install of this Team uses."""
+    return legacy_bundle_id_for_team(team_id) + ALTERNATE_BUNDLE_SUFFIX
+
+
+def resolve_bundle_id(team_id: str, legacy_installed: Any) -> str:
+    """Keep an existing legacy install's ID; otherwise use the Team's new-install ID.
+
+    ``legacy_installed(bundle_id)`` answers whether that app is on the phone;
+    ``None`` (no phone to ask) keeps the new-install ID. A failed lookup
+    propagates, so an existing app is never installed twice.
+    """
+    legacy = legacy_bundle_id_for_team(team_id)
+    return legacy if legacy_installed(legacy) is True else bundle_id_for_team(team_id)
+
+
 def is_gofly_bundle_id(value: Any) -> bool:
     return isinstance(value, str) and re.fullmatch(
-        re.escape(BUNDLE_ID_PREFIX) + r"[a-z0-9]{10}", value
+        re.escape(BUNDLE_ID_PREFIX) + r"[a-z0-9]{10}(" + re.escape(ALTERNATE_BUNDLE_SUFFIX) + ")?", value
     ) is not None
 
 
 def bundle_id_matches_team(value: Any, team_id: Any) -> bool:
-    """Require the Bundle ID scoped to this signing Team."""
+    """Require a Bundle ID scoped to this signing Team (primary or alternate)."""
     if not is_gofly_bundle_id(value) or not isinstance(team_id, str) or TEAM_RE.fullmatch(team_id) is None:
         return False
-    return value == bundle_id_for_team(team_id)
+    legacy = legacy_bundle_id_for_team(team_id)
+    return value in (legacy, legacy + ALTERNATE_BUNDLE_SUFFIX)
 
 
 def normalized_device(value: Any) -> str:

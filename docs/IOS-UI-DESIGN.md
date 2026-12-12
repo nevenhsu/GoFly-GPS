@@ -44,7 +44,7 @@
 
 - 正常探測、送點 pending 與使用者取消不新增狀態或造成 pill 閃動。錯誤來源詳見 [IOS-STATUS-ERRORS.md](IOS-STATUS-ERRORS.md)。關閉 Toast 不清除仍存在的底層錯誤。
 - VPN 驗收：冷啟動需檢查。離開前景時保留「可用／Available」，其餘狀態重設為「未知／Unknown」。回前景時，已有「可用／Available」就沿用，包含停在 VPN 設定頁的情況；「未知／Unknown」或錯誤則重新檢查。前景網路路徑變更及手動檢查可立即排程；一般狀態變更觸發的自動探測間隔為上輪完成後 5 秒，探測不重疊。
-- 設定「停止服務」取消進行中的 VPN 探測，保留最後一次完成的結果。按「開始」時，VPN 已可用就直接準備定位服務；未知或失敗則先檢查 VPN，成功後才開始。設定頁只在 VPN 探測失敗／逾時或原生操作明確回報通道不可用時顯示通道錯誤；若 Wi-Fi 或區域網路權限有問題，優先提示相應的設定，否則提供「連線」按鈕開啟 LocalDevVPN。裝置服務無法連接、裝置操作逾時和配對失敗依實際原因顯示。
+- 設定「停止服務」取消進行中的 VPN 探測，保留最後一次完成的結果。按「開始」時，VPN 已可用就直接準備定位服務；未知或失敗則先檢查 VPN，成功後才開始。設定頁只在 VPN 探測失敗／逾時或原生操作明確回報通道不可用時顯示通道錯誤；若 Wi-Fi 或區域網路權限有問題，優先提示相應的設定，否則提供「連線」按鈕開啟 Clash Mi。裝置服務無法連接、裝置操作逾時和配對失敗依實際原因顯示。
 - 每次冷啟動進入地圖後，首次探測 VPN 可用時自動唯讀驗證當前配對與 iPhone 身分一次，期間共用「連接中」pill。有效時設定「配對檔」列維持「就緒／Ready」、內頁 pill 顯示「已就緒／Ready」（綠）；配對遭拒時在按 Go 前顯示既有「需要重新匯入配對檔」Toast，設定「配對檔」列同步顯示警示圖示＋「失效／Invalid」、內頁 pill 顯示「已失效／Invalid」（紅）。只在 VPN／身分查詢未完成時保留未驗證狀態。配對驗證每次冷啟動執行一次。啟動驗證不掛載裝置支援、不送出定位，也不覆寫配對資料。
 - 執行中斷線的修復維持紅色錯誤與未確認箭頭；原任務未被暫停／停止且執行資格有效時，重建通道／session，取得新 ACK 後接續原進度。probe 成功不能冒充定位成功；冷啟動歷史不能自行恢復任務，已釋放的搖桿手勢不能重播。
 - 暫停／停止優先於自動恢復。正常模式切換以先暫停路線／漫步為前提，切回仍待使用者明確繼續。
@@ -66,9 +66,9 @@
 | --- | --- | --- |
 | 1 | Wi‑Fi 未連線：「請將 iPhone 連上 Wi-Fi。」／「設定」 | Wi‑Fi 未連線；已確認 VPN 可達的引導／設定頁除外 |
 | 2 | 區域網路未允許：「請在 GoFly 設定中允許「區域網路」。」／「設定」 | 檢查失敗且系統明確回報 `policyDenied` |
-| 3 | LocalDevVPN 未連線：「請開啟 LocalDevVPN 並連線。」／「連線」 | 其餘通道檢查失敗；`serviceNotFound` 不推論為權限拒絕 |
+| 3 | Clash Mi 未連線：「請開啟 Clash Mi 並連線。」／「連線」 | 其餘通道檢查失敗；`serviceNotFound` 不推論為權限拒絕 |
 
-設定動作開啟對應系統設定；LocalDevVPN 未安裝時開 App Store，兩者均失敗才提示手動搜尋。
+設定動作開啟對應系統設定；「開啟 Clash Mi」只負責開啟 App，「匯入 Loopback 設定」需在 Clash Mi 確認新增，再由使用者選取設定檔並連線。iOS 無法開啟 Clash Mi 時轉到 App Store，安裝後可回 GoFly 重試。驗收項目包括新版 Clash Mi 冷啟動匯入、既有設定檔保留、未安裝時轉到 App Store，以及連線後 GoFly 檢查通道和實際瞬移。使用者已用手動設定驗證瞬移，一鍵匯入與新版畫面待實機驗收，本次依指示跳過 Figma。
 
 ## A · 啟動、配對與引導
 
@@ -77,14 +77,14 @@
 | R01 啟動 | GoFly GPS 品牌；超過約 0.5 秒才顯示進度，不在冷啟動第一幀報錯 |
 | R02／R03 定位 | 120 pt Hero、28 pt display 標題、15 pt 說明；無頂端步驟進度或導航返回列。尚未設定：「允許 GoFly 使用定位」／允許定位，可略過；已允許：「已允許使用定位」／下一步，不顯示略過；拒絕：warning／前往設定，仍可略過。僅請求使用 App 期間 |
 | R03.a 區域網路 | 接在定位之後、VPN 之前；同定位頁版式，Wi‑Fi Hero、權限 pill、單一「允許區域網路」，無略過。觸發系統授權；首次收到系統拒絕先顯示狀態，再點允許仍遭拒且 App 在前景時開啟 App 設定。LiveContainer 內由宿主設定權限。回前景或再點按鈕重讀權限，允許後自動前進；探測無法判定時維持原頁，沿用共用 Toast 提示重試。返回回到定位頁 |
-| R04／R04.a VPN | canvas 背景、步驟 card、連線說明、中間 StatusPill、底部單一「檢查連線／Check connection」，檢查中為「檢查中…」。五步依序：連上 Wi‑Fi、允許區域網路、開啟 LocalDevVPN、點 Connect、點「檢查連線」。區域網路列顯示權限並可開設定；失敗使用共用三類 Toast。成功再次確認後：側載版若尚無配對檔先推入 R07.s 匯入，匯入成功才開啟 DDI modal 下載並啟用；已有配對檔或 Mac 安裝版直接開啟 DDI modal（Mac 安裝版顯示已就緒 DDI.4），不顯示成功 Toast |
+| R04／R04.a VPN | canvas 背景、步驟 card、連線說明、中間 StatusPill、底部單一「檢查連線／Check connection」，檢查中為「檢查中…」。六列依序為連上 Wi‑Fi、允許區域網路、匯入 Loopback 設定、開啟 Clash Mi、選取 Loopback 設定檔並連線、檢查連線。已匯入者直接用「開啟 Clash Mi」。區域網路列顯示權限並可開設定；失敗使用共用三類 Toast。成功再次確認後：側載版若尚無配對檔先推入 R07.s 匯入，匯入成功才開啟 DDI modal 下載並啟用；已有配對檔或 Mac 安裝版直接開啟 DDI modal（Mac 安裝版顯示已就緒 DDI.4），不顯示成功 Toast |
 | DDI.1–3 裝置支援 modal（側載版引導） | Figma 共用元件 `Light · Modal / 裝置支援（DDI）`（`395:16751`，Context=引導）。側載版在 R04 連線檢查成功且 R07.s 配對檔匯入後開啟（下載與掛載都需要配對）；固定高度 451 pt，不可下滑關閉、不可略過。Hero（cloud-download）、標題、說明、單列步驟卡「下載裝置支援」：下載中顯示進度條＋MB；下載完成後立即以 `DeviceService.prepare()` 掛載，此時同一列右側顯示「啟用中…」、進度條滿格藍色；就緒時「完成」＋綠色。實機確認下載完成後啟用幾乎即時，因此 2026-11-11 移除獨立的「啟用裝置支援」列，啟用失敗也標在這一列。進度條與 2 行錯誤文字位置在所有狀態保留；完成用 `icon/success`（雙色）。失敗：標題改「無法準備裝置支援」、失敗步驟紅色警示與「失敗」、錯誤文字顯示原因，唯一按鈕「重試」。成功自動關閉並進 B1。2026-11-11 實作，未實機驗收；Dark 變體尚未設計 |
 | DDI.4 裝置支援 modal（Mac 安裝版引導） | 同一元件 Context=Mac 安裝（Figma `395:17545`）。R04 連線檢查成功後同樣開啟 modal，但不下載：直接顯示就緒——標題「裝置支援已就緒」、說明「Mac App 已為這支 iPhone 安裝裝置支援。」、步驟列「完成」（進度條滿格綠色），底部按鈕「下一步」進 B1。不可下滑關閉。所有 Context／狀態的說明文字固定保留 2 行高度，modal 高度與各區位置一致。2026-11-11 實作，未實機驗收 |
 | DDI.5–6 裝置支援 modal（側載版地圖） | 同一元件 Context=地圖：標題「啟用裝置支援」，說明完成後自動重試剛才的動作。動作遇到 `error.devicePreparationRequired` 時不顯示 error toast，直接開 modal；右上 `Action / Close`（Clear，無底色）所有狀態可關閉，關閉不中斷進行中的下載／啟用，下次再遇到同一錯誤重新開啟並顯示目前進度。成功關閉並自動重試；自動重試後 5 秒內又遇同一錯誤時顯示失敗狀態，不再自動迴圈。Mac 安裝版維持原 toast |
-| R05 連線說明 | 自訂返回／置中標題、下載 LocalDevVPN／開啟 LocalDevVPN／點 Connect 三列與 troubleshooting 卡；無大標、副標或底部 CTA。提示確認 Wi‑Fi、區域網路與 VPN 重連；與 F5 共用，支援左緣右滑返回，返回後重查 VPN |
+| R05 連線說明 | 自訂返回／置中標題、下載 Clash Mi／匯入 Loopback 設定／選取 Loopback 設定檔並連線三列與 troubleshooting 卡；無大標、副標或底部 CTA。提示確認 Wi‑Fi、區域網路與 VPN 重連；與 F5 共用，支援左緣右滑返回，返回後重查 VPN |
 | R07 Mac 配對 | 120 pt Mac Hero、28 pt 標題、15 pt 置中 USB 配對／簽名說明、「尚未配對」pill；無底部按鈕。回前景重新檢查正式 setup handoff |
 | R07.s.a 配對檔已匯入（Mac 安裝版） | 2026-11-11 Figma（`395:17474`）與實作，未實機驗收。Mac 安裝版引導第一頁改為 R07.s 同版：phone Hero、「匯入配對檔」、說明「Mac App 已匯入這支 iPhone 的配對檔。」、「已匯入」success pill，底部按鈕為「下一步」，進入定位引導；取代原歡迎頁。側載版首次引導從歡迎頁開始，R07.s 移到 VPN 之後 |
-| R07.s IPA 配對匯入 | phone Hero、「匯入配對檔」標題與說明、「尚未匯入」pill。說明改為固定顯示的兩項 dot list（2026-11-30 使用者指定，取代「先在電腦匯出配對檔，再點下方匯入。」；R07.s 與 F9.a 各狀態皆同，R07.s.a Mac 安裝版維持原說明文字）：「• 在 idevice_pair 選 Remote Pairing 匯出」「• 在 iloader 的 Manage Pairing File 匯出」（iloader 介面為英文，選單名不翻譯），subheadline、secondary，清單靠左、整塊置中（最寬 329 pt），pill 在清單下方 24 pt；Figma 04 R07.s（`351:22573`）與 F9.a（`395:17274`）已同步，已實作、未實機驗收、底部分隔線、置中小字「LiveContainer 請開啟「Fix File Picker」」（footnote、secondary，按鈕上方 8 pt）及「匯入配對檔／Import」；R07.s.a（Mac 安裝版，只有「下一步」）不顯示小字。系統選檔；取消留在原頁，格式或驗證失敗顯示共用錯誤 Toast。首次引導順序（2026-11-26 使用者指定，取代「R07.s 在引導前」）：歡迎 → 定位 → 區域網路 → VPN 檢查成功 → R07.s 匯入 → DDI modal 下載並啟用 → B1（DDI modal 直接開在 R07.s 上方，下載期間停留在配對檔步驟，不返回 VPN 頁），讓不含 UDID 的 RPPairing 檔在區域網路與 LocalDevVPN 就緒後驗證；引導內 R07.s 無返回列，可左緣右滑回 VPN 頁。已完成引導但沒有配對檔時，啟動仍先顯示 R07.s |
+| R07.s IPA 配對匯入 | phone Hero、「匯入配對檔」標題與說明、「尚未匯入」pill。說明改為固定顯示的兩項 dot list（2026-11-30 使用者指定，取代「先在電腦匯出配對檔，再點下方匯入。」；R07.s 與 F9.a 各狀態皆同，R07.s.a Mac 安裝版維持原說明文字）：「• 在 idevice_pair 選 Remote Pairing 匯出」「• 在 iloader 的 Manage Pairing File 匯出」（iloader 介面為英文，選單名不翻譯），subheadline、secondary，清單靠左、整塊置中（最寬 329 pt），pill 在清單下方 24 pt；Figma 04 R07.s（`351:22573`）與 F9.a（`395:17274`）已同步，已實作、未實機驗收、底部分隔線、置中小字「LiveContainer 請開啟「Fix File Picker」」（footnote、secondary，按鈕上方 8 pt）及「匯入配對檔／Import」；R07.s.a（Mac 安裝版，只有「下一步」）不顯示小字。系統選檔；取消留在原頁，格式或驗證失敗顯示共用錯誤 Toast。首次引導順序（2026-11-26 使用者指定，取代「R07.s 在引導前」）：歡迎 → 定位 → 區域網路 → VPN 檢查成功 → R07.s 匯入 → DDI modal 下載並啟用 → B1（DDI modal 直接開在 R07.s 上方，下載期間停留在配對檔步驟，不返回 VPN 頁），讓不含 UDID 的 RPPairing 檔在區域網路與 Clash Mi 就緒後驗證；引導內 R07.s 無返回列，可左緣右滑回 VPN 頁。已完成引導但沒有配對檔時，啟動仍先顯示 R07.s |
 | R08 套件身分不符 | Hero、標題與說明；無「重試」，由 Mac 重新安裝／修復 |
 
 ### 安裝入口與驗證界線
@@ -94,7 +94,7 @@
 - LiveContainer 內從 Apps 清單啟動 GoFly，權限探測使用宿主可用的 Bonjour 類型，只認本次 GoFly 探測發布的服務。實機驗收需覆蓋已允許、拒絕後設定放行、無關 Bonjour 服務、配對匯入、VPN 檢查及 DDI 就緒。前景引導相容性修正已打包於 1.0.12 build 3，實機與容器內背景運行仍待驗證。
 - 配對檔與裝置支援（DDI）是兩個獨立前提：R07.s 只提供配對檔；側載版的 DDI 由 DDI modal 下載（`Documents/DDI`，來源為社群 DeveloperDiskImage 鏡像 `raw.githubusercontent.com/doronz88/DeveloperDiskImage`，與 Mac 端 pymobiledevice3 相同）。掛載時由原生層向 Apple TSS 為本機個人化簽署，因此同一份檔案在 iOS 更新後仍可重新掛載；鏡像的 BuildManifest 變更時才重新下載。SideStore 本身不會掛載 DDI（2026-11-11 實機確認）。
 - DDI 下載進度以 URLSession 回報的實際接收位元組更新，已顯示的接收位元組不得倒退。驗收需在一般安裝與 LiveContainer 內，以可控制速度的傳輸確認大型映像檔完成前會更新多次；下載完成後才進入啟用。此進度修正已收錄於 1.0.12 build 5，尚待實機驗收。
-- R07.s 與 F9.a 支援 idevice_pair 的 Remote Pairing 匯出，以及 iloader「管理配對檔案 › 匯出」的合併 plist（同一檔內含 Lockdown 欄位、`UDID` 與 RPPairing 的 `public_key`／`private_key`／`identifier`），可選取 `.plist`、`.mobiledevicepairing` 或 `.pairfile`。R07.s 仍可離線匯入附有效 UDID 的既有格式。未附 UDID 的匯入，以及 F9.a 所有重新匯入，都需允許區域網路並連上 LocalDevVPN，由配對驗證通道讀回本機 UDID；檔案若附 UDID，須與讀回的值相符。Lockdown-only、無效檔案、驗證失敗及裝置不符皆不得覆寫現用配對檔。每次裝置操作仍經 `VerifiedDeviceSession` 比對手機身分。
+- R07.s 與 F9.a 支援 idevice_pair 的 Remote Pairing 匯出，以及 iloader「管理配對檔案 › 匯出」的合併 plist（同一檔內含 Lockdown 欄位、`UDID` 與 RPPairing 的 `public_key`／`private_key`／`identifier`），可選取 `.plist`、`.mobiledevicepairing` 或 `.pairfile`。R07.s 仍可離線匯入附有效 UDID 的既有格式。未附 UDID 的匯入，以及 F9.a 所有重新匯入，都需允許區域網路並連上 Clash Mi，由配對驗證通道讀回本機 UDID；檔案若附 UDID，須與讀回的值相符。Lockdown-only、無效檔案、驗證失敗及裝置不符皆不得覆寫現用配對檔。每次裝置操作仍經 `VerifiedDeviceSession` 比對手機身分。
 - 「配對檔失效」（`setup.pairingImport.pairingRejected`、設定 › 配對檔「無效」）只在 iPhone 對 pair-verify 明確回錯（idevice `RemotePairing` code 103／subcode 5）時出現；逾時、網路或格式錯誤各有其他文案。代表手機端已不認得這把 RPPairing 金鑰，GoFly 端無法修復，只能匯入新檔。文案不指名單一工具（2026-11-30 更新，使用者確認）：idevice_pair 須選 Remote Pairing 重建；iloader 在 Manage Pairing File 重新匯出即可，不需刪除已儲存的配對。錯誤 toast 保持簡短（2026-11-30 使用者指定），繁中「此配對檔已失效，請重新匯出後再匯入。」；匯出方式只由配對頁固定的 dot list 說明，toast 不重複（已隨 1.1.3 build 2 更新版 IPA 發布，版號未變；已實作、未實機驗收）。手機端何時會丟棄既有 RPPairing 尚未查明（未驗證假設：同一台電腦經 lockdown 通道建立新的 RPPairing，例如 idevice_pair 重建、iloader 首次配對或 GoFly Mac renew，會使先前的配對失效），待實機確認後再補充。
 - 原紀錄：2026-11-02 側載版曾在 iPhone 15 Pro 驗證配對匯入、瞬移與路線背景移動，使用者回報重開機後可定位；不代表後續版面修訂或漫步背景穩定性已全面驗收。現行開發狀態見 [App README](../app/GoFly/README.md)，正式實機安裝流程見 [AI-INSTALL.md](AI-INSTALL.md)。
 
@@ -214,19 +214,19 @@
 | F4 定位權限 | 顯示實際授權狀態與目前 App 身分的 iOS 設定入口，只要求使用期間 |
 | F10 網路 | Wi‑Fi 只顯示已連線／未連線、不可點；區域網路顯示已允許／未允許／尚未決定，可開目前 App 身分的 iOS 設定頁。不主動觸發新授權，只重讀已作答結果 |
 | 網路摘要 | F1 首頁「網路」列以 8 pt 圓點呈現（Wi‑Fi 已連線且區網未拒絕→綠點；Wi‑Fi 未連線或區網拒絕→紅點），不另列獨立 Wi‑Fi 首頁列；詳細文字於 F10 網路內頁顯示 |
-| F5 VPN 通道 | 共用連線問題 Toast、開啟 LocalDevVPN 與 R05 連線說明；英文開啟按鈕為 Open LocalDevVPN |
+| F5 VPN 通道 | 共用連線問題 Toast、下載 Clash Mi、匯入 Loopback 設定、開啟 Clash Mi 與 R05 連線說明；英文動作為 Import Loopback Profile／Open Clash Mi |
 | F6 背景執行 | 第一組「路線與漫步／系統背景任務」、「背景運行時間／hr min 摘要」；第二組「背景 App 重新整理」開系統設定。無額外說明或背景延續狀態卡 |
 | F6.a 時間 sheet | 無中央標題、說明、快速選擇或目前設定卡；雙滾輪與冒號、固定在選取列旁的單位（中：小時／分鐘，英：hr／min）、單一輸入背景、完成設定。可連續拖曳，左右等寬，取消還原開啟值 |
 | F7 語言 | 只列跟隨系統、English、繁體中文、简体中文，無清單上方說明 |
 | F8 外觀 | 只列跟隨系統、淺色、深色，與語言分頁分開 |
-| F9 / F9.a / F9.b 裝置與簽名／配對檔／診斷記錄 | F9 標題維持「裝置與簽名／Device and signing」，第一組卡片依序保留 GoFly 版本、簽名到期日、剩餘天數與簽名團隊，移除配對狀態、裝置服務、系統資訊、「重新匯入配對檔」入口，亦不顯示「到期前請在 Mac App…」小字（2026-11-28 使用者指定，配對檔獨立至 F1「權限與連線」的 VPN 通道下方；Figma 04 F9／Dark F9 已同步）。第二組卡片新增「診斷記錄／Diagnostics」列，右側顯示本機診斷檔容量（0 bytes 顯示 `0 MB`，有內容顯示至小數點後兩位如 `0.42 MB`）與向右箭頭；點擊開啟共用 `GoFlyActionSheet`（F9.b／Dark F9.b，標題「診斷記錄」、副標「`不含配對與裝置識別碼`」／「`No pairing or device IDs`」），提供「分享記錄／Share logs」（`icon/external-link`，呼叫系統 Share Sheet 分享匯出的 `.jsonl` 檔）與 destructive 紅色「清除記錄／Clear logs」（`icon/trash`，清空本機 `gofly.jsonl` 並即時更新為 `0 MB`、顯示「已清除診斷記錄」Snackbar），容量為 `0 MB` 時兩項停用（2026-11-28 Figma 04 Light／Dark 與 iOS App 皆已實作，待實機驗收）。簽名到期日、剩餘天數與簽名團隊優先讀取 Mac 正式安裝收據，側載安裝無收據時自動 fallback 解析 `embedded.mobileprovision`（依序嘗試 `Bundle.main`、LiveContainer 宿主 bundle `+[NSUserDefaults lcMainBundle]`、已載入 dyld 映像所屬 `/containers/Bundle/Application/<UUID>/*.app`，最後 fallback `_NSGetExecutablePath`）；在 LiveContainer 內建 SideStore 環境下會唯讀查詢 App Group 的 `Database/AltStore.sqlite`（`ZINSTALLEDAPP.ZEXPIRATIONDATE`），且在開啟 F9 且 LocalDevVPN 連線時會透過 `misagent`（`misagent_copy_all`）背景查詢系統已安裝的對應描述檔，三者取最新到期日以涵蓋獨立版 SideStore 與 LiveContainer 內建 SideStore 的 profile-only refresh；Mac 正式安裝則維持以安裝收據為準。設定「配對檔」列與設定頁配對 Toast 的「匯入／Import」推入 F9.a，返回「設定／Settings」；地圖配對 Toast 的「匯入／Import」直接以 sheet 開啟同一內容，返回「地圖／Map」。底部維持「匯入配對檔」主按鈕。 |
+| F9 / F9.a / F9.b 裝置與簽名／配對檔／診斷記錄 | F9 標題維持「裝置與簽名／Device and signing」，第一組卡片依序保留 GoFly 版本、簽名到期日、剩餘天數與簽名團隊，移除配對狀態、裝置服務、系統資訊、「重新匯入配對檔」入口，亦不顯示「到期前請在 Mac App…」小字（2026-11-28 使用者指定，配對檔獨立至 F1「權限與連線」的 VPN 通道下方；Figma 04 F9／Dark F9 已同步）。第二組卡片新增「診斷記錄／Diagnostics」列，右側顯示本機診斷檔容量（0 bytes 顯示 `0 MB`，有內容顯示至小數點後兩位如 `0.42 MB`）與向右箭頭；點擊開啟共用 `GoFlyActionSheet`（F9.b／Dark F9.b，標題「診斷記錄」、副標「`不含配對與裝置識別碼`」／「`No pairing or device IDs`」），提供「分享記錄／Share logs」（`icon/external-link`，呼叫系統 Share Sheet 分享匯出的 `.jsonl` 檔）與 destructive 紅色「清除記錄／Clear logs」（`icon/trash`，清空本機 `gofly.jsonl` 並即時更新為 `0 MB`、顯示「已清除診斷記錄」Snackbar），容量為 `0 MB` 時兩項停用（2026-11-28 Figma 04 Light／Dark 與 iOS App 皆已實作，待實機驗收）。簽名到期日、剩餘天數與簽名團隊優先讀取 Mac 正式安裝收據，側載安裝無收據時自動 fallback 解析 `embedded.mobileprovision`（依序嘗試 `Bundle.main`、LiveContainer 宿主 bundle `+[NSUserDefaults lcMainBundle]`、已載入 dyld 映像所屬 `/containers/Bundle/Application/<UUID>/*.app`，最後 fallback `_NSGetExecutablePath`）；在 LiveContainer 內建 SideStore 環境下會唯讀查詢 App Group 的 `Database/AltStore.sqlite`（`ZINSTALLEDAPP.ZEXPIRATIONDATE`），且在開啟 F9 且 Clash Mi 連線時會透過 `misagent`（`misagent_copy_all`）背景查詢系統已安裝的對應描述檔，三者取最新到期日以涵蓋獨立版 SideStore 與 LiveContainer 內建 SideStore 的 profile-only refresh；Mac 正式安裝則維持以安裝收據為準。設定「配對檔」列與設定頁配對 Toast 的「匯入／Import」推入 F9.a，返回「設定／Settings」；地圖配對 Toast 的「匯入／Import」直接以 sheet 開啟同一內容，返回「地圖／Map」。底部維持「匯入配對檔」主按鈕。 |
 
 - 配對修復驗收（2026-11-28；2026-12-03 更新 F1 圓點規則）。缺檔時地圖提示「尚未匯入配對檔。」，設定首頁「配對檔」列顯示紅點（`icon/danger`），F9.a pill 顯示「未匯入／Missing」（灰）。現用檔案遭 iPhone 拒絕驗證（原生 103/5）時，Toast 標題為「需要重新匯入配對檔」，內文為「無法驗證目前的配對檔。」，設定首頁「配對檔」列顯示紅點（`icon/danger`），F9.a pill 顯示「已失效／Invalid」（紅）。兩種 Toast 都用「匯入／Import」。
 - 選檔後顯示「正在驗證…」。格式、讀檔、區域網路／VPN、配對拒絕及其他驗證失敗各有提示，失敗停留在匯入頁。驗證並儲存後清除該次配對錯誤並返回原畫面，設定首頁「配對檔」列顯示綠點（`icon/success`）、F9.a pill 顯示「已就緒／Ready」（綠），由使用者再發起 Go；位置若仍未確認，保留其恢復提示。本機已有配對檔且未遭拒時（含冷啟動驗證前與驗證成功後）統一顯示綠點（列）與「已就緒／Ready」（內頁 pill）；啟動讀取中（`pairingReady == nil`）列右側留空。
 - App 已實作，尚待實機驗收。Figma 04 的 B7 與 F9.a 提供共用 Toast 與匯入頁版型，尚無設定首頁「配對檔」列、配對拒絕 Toast、修復狀態或由地圖呈現 F9.a 的變體。
 | F1 / F11 / F11.a–F11.d 裝置支援 | 2026-11-11 Figma 改版並實作，未實機驗收。設定首頁「裝置」群組在「裝置與簽名」下方的「裝置支援」列（`icon/cloud-download`），側載版與 Mac 安裝版都顯示。Mac 安裝版掛載時，若設定頁下載的檔案（`Documents/DDI`）完整且比 Mac 提供的正式檔案新，或正式檔案不符目前 iOS 的掛載方式，改用下載的檔案；否則沿用正式檔案。狀態「已就緒」代表兩者之一可用。地圖的裝置支援錯誤在 Mac 安裝版仍顯示 USB toast。F11 狀態列：已就緒／需要更新（warning）／下載中／啟用中；下方卡片與 DDI modal 同版式：72 pt 雲朵 Hero、「重新下載裝置支援」、說明「iOS 更新後無法定位時，請重新下載。」（英：`Redownload if location fails after an iOS update.`）、primary「重新下載」。任何狀態都可重新下載：一律重新下載整組檔案（不比對 BuildManifest），新檔發布前保留舊檔，完成後啟用。不開 modal 或 sheet：進行中（F11.a）卡片內直接展開與 DDI modal 共用的步驟區（單列「下載裝置支援」含啟用、進度條、固定 1 行 20 pt 錯誤保留欄（上距 10 pt、下距按鈕 14 pt，`GoFlySupportProgressSection`，切換狀態不跳動）），按鈕停用顯示「下載中…／啟用中…」；失敗（F11.b）標示失敗步驟與原因，按鈕「重試」；成功後（F11.d，Figma `395:17682`）卡片改為 DDI.4 已就緒樣式：「裝置支援已就緒」、說明「已重新下載並啟用這支 iPhone 的裝置支援。」、步驟列「完成」綠色、按鈕「完成」；按「完成」或離開此頁後卡片收回為「重新下載裝置支援」、狀態「已就緒」（F11.c）。卡片說明依實際行數自適應（最多 2 行，不強制預留空白行），展開態（F11.a／b／d）高度一致；卡片內距上 24、左右 16、按鈕至卡片下緣 24 pt。地圖遇到裝置支援錯誤改開 DDI modal（DDI.5／DDI.6），舊 F11.b 專用 toast 已自 Figma 移除。Dark 版尚未繪製 |
 
-定位、區域網路及「背景 App 重新整理」列共用 iOS 的 App 設定入口。SideStore 的 My Apps 安裝成獨立 App 時，以 GoFly 名義管理權限；從 LiveContainer 的 Apps 啟動時，以執行 GoFly 的容器名義管理。回到 GoFly 後重新讀取授權狀態。VPN 列開啟 LocalDevVPN，Wi-Fi 列維持唯讀。iOS 公開 API 只能要求開 App 設定頁，無法保證直接選取個別權限。兩條路線的實際落點需各自實機驗收。
+定位、區域網路及「背景 App 重新整理」列共用 iOS 的 App 設定入口。SideStore 的 My Apps 安裝成獨立 App 時，以 GoFly 名義管理權限；從 LiveContainer 的 Apps 啟動時，以執行 GoFly 的容器名義管理。回到 GoFly 後重新讀取授權狀態。VPN 列開啟 Clash Mi，Wi-Fi 列維持唯讀。iOS 公開 API 只能要求開 App 設定頁，無法保證直接選取個別權限。兩條路線的實際落點需各自實機驗收。
 
 地圖、設定首頁與背景執行頁共用「背景執行遭拒」Toast。按 × 後三處都隱藏同一次拒絕，保留既有暫停狀態與繼續動作；新一筆背景請求若再次遭拒才重現提示。**設定**開啟目前 App 身分的 iOS 設定，開啟失敗保留手動指引。LiveContainer 需在 **Apps → 長按 GoFly → Settings → Fix Background Processing Tasks** 開啟容器修正。此開關由 LiveContainer 管理。Figma 04 尚未核對這則 Toast 的專用文案，實作沿用共用 Toast。 此調整已收錄於 1.0.12 build 4，尚待實機驗收。
 
@@ -257,7 +257,7 @@
 | D9／D21 | D9 舊刪除復原提示已被不顯示提示取代，Figma 尚待同步；D21 顯示 2 項卻多畫第 5 列勾選，應按實際選取數量，不照抄矛盾示例 |
 | D24 規劃 sheet | App 尚未做 0.4 秒內完成不顯示的防閃現；成功自動開始，成功態不會停留 |
 | E 區 | App 開始有 play、「換地點／Next」有 shuffle（18 pt、間距 8 pt），Figma E1／E2 尚未同步；範圍控制順序也待同步。漫步背景換段與剛啟動即離開 App 的穩定性須另驗 |
-| F6／F5 | 移除背景延續卡、移除額外選取 pill、英文 Open LocalDevVPN 等 App 修訂，Figma 尚待同步；系統 wheel 自身選取樣式由 iOS 決定 |
+| F6／F5 | 移除背景延續卡、移除額外選取 pill、Clash Mi 與 Loopback 匯入等 App 修訂，Figma 尚待同步；系統 wheel 自身選取樣式由 iOS 決定 |
 | 引導變體 | R06 無 frame；R07.s 僅 Light（`351:22573`），缺 Dark、驗證中／失敗及英文／簡中設計。R04 部分權限狀態／warning token 尚未完整同步；DDI modal 只有 Light 變體（`395:16751`），Dark 尚未設計；定位 Hero 的填色 icon 與共用 nav catalog 有差異 |
 | 共用資產與資料 | 速度插圖的 Figma 重繪版與 App 資產尚有同步缺口；最愛／匯入路線未保存 Figma 示意的完整具名端點或距離，不可假造 |
 

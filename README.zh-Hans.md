@@ -6,7 +6,7 @@
 
 GoFly GPS 是一个让你在自己的 iPhone 上选择并移动模拟 GPS 位置的 App。**GoFly GPS for Mac** 使用你在 Xcode 登录的 Apple 账号，通过 USB 安装 iPhone App，并可更新签名，让 App 持续可用。
 
-[**下载最新版 GoFly GPS for Mac（DMG）**](https://github.com/nevenhsu/GoFly-GPS/releases/tag/v1.1.0)
+[**下载最新版 GoFly GPS for Mac（DMG）**](https://github.com/nevenhsu/GoFly-GPS/releases/tag/v1.2.0)
 
 **开发状态（2026-11-02）：GoFly GPS iOS App 已开发完成。** 可通过 GoFly GPS for Mac 安装，或使用 SideStore／AltStore 安装 IPA。已知限制与尚待验证项目见下方说明。
 
@@ -35,7 +35,38 @@ GoFly GPS 是一个让你在自己的 iPhone 上选择并移动模拟 GPS 位置
 - **状态与恢复**：状态胶囊显示连接状态；App 会自动重新连接，也可手动重试、停止或**还原真实 GPS**。
 - **语言**：英文、繁体中文、简体中文。
 
-设备通道使用 [LocalDevVPN](https://apps.apple.com/us/app/localdevvpn/id6755608044)，需另外从 App Store 安装。
+## 设置 Clash Mi
+
+从 1.2.0 起，GoFly 默认使用 [Clash Mi](https://apps.apple.com/app/clash-mi/id6744321968) 搭配专用的 Loopback 配置。此配置只将发往 `10.7.0.1` 的 TCP 连接环回 iPhone，其余流量直连，无需代理节点或付费订阅。
+
+**LocalDevVPN 一样可以连接。** GoFly 使用同一个 `10.7.0.1` 地址，已装 LocalDevVPN 的 iPhone 可以继续使用。LocalDevVPN 已从 App Store 下架，新用户请设置 Clash Mi。如果你用 LocalDevVPN 一切正常，可以留在当前的 GoFly 版本，不必更新到 1.2.0。
+
+### iPhone 设置步骤
+
+以下在 iPhone 上进行，全程连接 **Wi‑Fi**。第 2–6 步只需做一次。
+
+1. **安装 Clash Mi**：从 [App Store](https://apps.apple.com/app/clash-mi/id6744321968) 安装，版本需 **1.0.34.2000** 或更高。
+2. **打开导入界面**，三种方式任选其一：
+   - **从 Mac App**：iPhone 通过 USB 连着 Mac 时，在设置界面点 **在 iPhone 上打开导入界面**，iPhone 会打开 Clash Mi 并带入配置。请先解锁 iPhone。
+   - **从 GoFly**：在首次引导的“连接 VPN 通道”，或“设置 → VPN 通道”，点 **导入 Loopback 配置**。
+   - **在 Clash Mi 手动导入**：打开 **我的配置（My Profiles）→ ＋ → 添加配置链接（Add Profile Link）**，粘贴下方链接，命名为 **GoFly Loopback**。
+
+     ```text
+     https://raw.githubusercontent.com/barismd/BariStore/d1fa8c85faa0cd9a80e0cd4ca34092eaa0086cab/docs/loopback.yaml
+     ```
+3. **确认内核覆写**：在添加界面，“内核覆写”保持 **内置-覆写**，再点“添加”。此配置本身没有 DNS 设置，不覆写的话，VPN 开启时整部 iPhone 都无法解析网址，地图会空白。
+4. **连接**：在“我的配置”选择 **GoFly Loopback**，回 Clash Mi 首页打开连接开关。
+5. **允许 VPN**：iOS 询问是否允许添加 VPN 配置时，点“允许”并输入 iPhone 密码。
+6. **打开始终保持连接**：到 Clash Mi“应用设置”打开 **始终保持连接**。之后 VPN 意外断开（例如网络切换）会自动重连；自己关闭连接开关则不会，需在 Clash Mi 重新打开。
+7. **回 GoFly 检查**：在首次引导点 **检查连接**，或到“设置 → VPN 通道”确认显示“已连接”。配对和设备支持就绪后，可以试一次瞬移，再到 Apple 地图确认定位。测完回 GoFly 点“停止服务”。
+
+之后可从 GoFly 点 **打开 Clash Mi**，使用同一份配置连接。
+
+### 连不上时
+
+- **Clash Mi 已连接但 GoFly 连不上**：确认已选择 **GoFly Loopback**、Wi‑Fi 仍保持连接，并到“设置 → 隐私与安全性 → 本地网络”允许 GoFly。若从 LiveContainer 启动 GoFly，请在该处允许 **LiveContainer**。重新连接 Clash Mi 后再检查。
+- **地图空白或其他 App 无法上网**：在 Clash Mi 打开这份配置，把“内核覆写”改为 **内置-覆写** 后重新连接。
+- **没有出现添加界面**：把 Clash Mi 更新至 1.0.34.2000 或更高版本，或改用手动导入。
 
 ## Mac App 的功能
 
@@ -49,18 +80,18 @@ GoFly GPS for Mac 不是定位工具。它用**你的** Xcode 签名 Team 构建
 | Xcode | 从 App Store 安装完整 Xcode 并下载 iOS 平台。全新 Mac 上 GoFly GPS 会逐步引导。 |
 | Apple 账号 | 你自己的账号，在 Xcode → Settings → Apple Accounts 登录。免费 Personal Team 即可。GoFly GPS 不会获取你的密码。 |
 | iPhone | iOS 26 以上、已解锁；首次安装需 USB 数据线、开启**开发者模式**，并信任这台 Mac。 |
-| iPhone App | 已安装 [LocalDevVPN](https://apps.apple.com/us/app/localdevvpn/id6755608044) 并允许添加 VPN。 |
+| iPhone App | 已安装 [Clash Mi](https://apps.apple.com/app/clash-mi/id6744321968) 并导入 Loopback 配置、允许添加 VPN。 |
 | 网络 | Apple 签名与地图搜索需要。 |
 
 免费 Personal Team 的签名通常约七天到期；让 Mac App 保持打开会自动延长，也可按 **Renew Signing**。Mac App 显示的到期日在你于自己的设备验证前，仅供参考。
 
 ## 安装（DMG）
 
-1. 到[最新版 Mac Release](https://github.com/nevenhsu/GoFly-GPS/releases/tag/v1.1.0)，把 `GoFly-GPS-<版本>-arm64.dmg` 与 `GoFly-GPS-<版本>-arm64.dmg.sha256` 下载到同一个文件夹。
+1. 到[最新版 Mac Release](https://github.com/nevenhsu/GoFly-GPS/releases/tag/v1.2.0)，把 `GoFly-GPS-<版本>-arm64.dmg` 与 `GoFly-GPS-<版本>-arm64.dmg.sha256` 下载到同一个文件夹。
 2. 核对下载文件，结果必须是 `OK`：
 
    ```sh
-   shasum -a 256 -c GoFly-GPS-1.1.0-arm64.dmg.sha256
+   shasum -a 256 -c GoFly-GPS-1.2.0-arm64.dmg.sha256
    ```
 3. 打开 DMG，然后**在“终端”运行安装脚本**（macOS 会拦下双击 `install.sh`）：
 
@@ -70,7 +101,7 @@ GoFly GPS for Mac 不是定位工具。它用**你的** Xcode 签名 Team 构建
 
    它只会安装 `/Applications/GoFly.app`，已有旧版时会先询问，并移除该 App 的下载隔离属性后打开。不使用 `sudo`、不改动 Gatekeeper、不动 GoFly GPS 的数据。出现提示时输入 `y` 并按 **Enter**。
 4. 在 GoFly GPS for Mac 按画面步骤准备 Xcode，然后用 USB 连接 iPhone、信任这台 Mac、开启开发者模式。选择 GitHub 最新版，或选择本机 IPA 与对应的 `.ipa.sig`。验证通过后即可安装 GoFly GPS。
-5. 在 iPhone 上信任开发者（设置 › 通用 › VPN 与设备管理）、安装并允许 LocalDevVPN，再打开 GoFly GPS。Mac App 读回 iPhone 的确认后才算完成。
+5. 在 iPhone 上信任开发者（设置 › 通用 › VPN 与设备管理）、按“设置 Clash Mi”导入 Loopback 配置并在 Wi‑Fi 上连接，再打开 GoFly GPS。Mac App 读回 iPhone 的确认后才算完成。
 
 这个 App 使用 ad-hoc 签名、**未经公证**，所以不能直接双击打开，请用上面的安装脚本。若你自己拖动 App，请运行 `xattr -dr com.apple.quarantine /Applications/GoFly.app`。
 
@@ -81,21 +112,21 @@ GoFly GPS for Mac 不是定位工具。它用**你的** Xcode 签名 Team 构建
 **准备**
 
 - iPhone：iOS 26 以上，已打开**开发者模式**。
-- 已安装 [LocalDevVPN](https://apps.apple.com/us/app/localdevvpn/id6755608044) 并允许添加 VPN；使用 GoFly GPS 时连接 Wi‑Fi。
+- 已安装 [Clash Mi](https://apps.apple.com/app/clash-mi/id6744321968) 并导入 Loopback 配置、允许添加 VPN；使用 GoFly GPS 时连接 Wi‑Fi。
 - 一台有 USB 数据线的电脑，安装 [iloader](https://github.com/nab138/iloader/releases/latest) 和 [idevice_pair](https://github.com/jkcoxson/idevice_pair/releases/latest)，用于安装与配对。
 
 **安装（SideStore `.ipa` 流程）**
 
-1. 从[GoFly GPS 1.1.4 Release](https://github.com/nevenhsu/GoFly-GPS/releases/tag/v1.1.4)（iOS build 2）下载 `GoFly-GPS-1.1.4.ipa` 与 `GoFly-GPS-1.1.4.ipa.sha256`，核对校验码（结果须为 `OK`）：
+1. 从[GoFly GPS 1.2.0 Release](https://github.com/nevenhsu/GoFly-GPS/releases/tag/v1.2.0)（iOS build 1）下载 `GoFly-GPS-1.2.0.ipa` 与 `GoFly-GPS-1.2.0.ipa.sha256`，核对校验码（结果须为 `OK`）：
 
    ```sh
-   shasum -a 256 -c GoFly-GPS-1.1.4.ipa.sha256
+   shasum -a 256 -c GoFly-GPS-1.2.0.ipa.sha256
    ```
 
    核对无误后，把 `.ipa` 传到 iPhone（AirDrop、iCloud 云盘或“文件”App）。
 2. 按下方[流程设置 LiveContainer 与内置 SideStore Nightly](#livecontainer-与内置-sidestore-nightly-安装设置)，或参考[独立版 SideStore 官方安装说明](https://docs.sidestore.io/docs/installation/install)。
-3. 确认 Wi‑Fi 与 **LocalDevVPN** 仍保持连接，在 SideStore 的 **My Apps → ＋** 选择刚传入的 `GoFly-GPS-1.1.4.ipa`，等待重新签名与安装完成（若系统要求，请到“设置 › 通用 › VPN 与设备管理”信任开发者）。
-4. 免费 Apple ID 的签名约 7 天，请保持 Wi‑Fi 与 LocalDevVPN 连接，定期在 SideStore 刷新 SideStore 与 GoFly GPS；刷新会保留 App 内的数据，请勿卸载。
+3. 确认 Wi‑Fi 与 **Clash Mi** 仍保持连接，在 SideStore 的 **My Apps → ＋** 选择刚传入的 `GoFly-GPS-1.2.0.ipa`，等待重新签名与安装完成（若系统要求，请到“设置 › 通用 › VPN 与设备管理”信任开发者）。
+4. 免费 Apple ID 的签名约 7 天，请保持 Wi‑Fi 与 Clash Mi 连接，定期在 SideStore 刷新 SideStore 与 GoFly GPS；刷新会保留 App 内的数据，请勿卸载。
 
 若改用 **AltStore**：按 [AltStore 说明](https://faq.altstore.io/)在电脑安装 AltServer、在 iPhone 安装 AltStore，同样在 **My Apps → ＋** 选择已核对的 `.ipa` 安装，并定期刷新。
 
@@ -103,7 +134,7 @@ GoFly GPS for Mac 不是定位工具。它用**你的** Xcode 签名 Team 构建
 
 1. 完成 [LiveContainer 与内置 SideStore Nightly 设置](#livecontainer-与内置-sidestore-nightly-安装设置)并导入签名证书。请使用包含 LiveContainer 本地网络修复的 GoFly IPA。
 2. 在 **LiveContainer → Apps → ＋** 选择已校验的 GoFly IPA，完成后从 LiveContainer 的 Apps 列表打开 GoFly。
-3. 先连接 **LocalDevVPN**，再按下方步骤导入配对文件并完成引导。如果本地网络步骤跳到设置，请到 **设置 → 隐私与安全性 → 本地网络 → LiveContainer** 开启权限，返回 GoFly，必要时再点一次 **Allow**。如果配对文件选择器打不开，在 LiveContainer 内 GoFly 的单独设置中启用 **Fix File Picker**。[LiveContainer 安装和兼容性说明](https://github.com/LiveContainer/LiveContainer#features--guides)
+3. 先连接 **Clash Mi**，再按下方步骤导入配对文件并完成引导。如果本地网络步骤跳到设置，请到 **设置 → 隐私与安全性 → 本地网络 → LiveContainer** 开启权限，返回 GoFly，必要时再点一次 **Allow**。如果配对文件选择器打不开，在 LiveContainer 内 GoFly 的单独设置中启用 **Fix File Picker**。[LiveContainer 安装和兼容性说明](https://github.com/LiveContainer/LiveContainer#features--guides)
 
 **LiveContainer 必要的 App 设置。** 在 LiveContainer 的 **Apps** 长按 GoFly，打开 **Settings**，同时启用 **Fix Background Processing Tasks**（修复后台处理任务，用于后台路线与漫步）和 **Fix File Picker**（修复文件选择器，用于导入配对文件）。重新打开 GoFly，再启动一次路线或漫步。[LiveContainer 兼容性修复](https://github.com/LiveContainer/LiveContainer/issues/1710)
 
@@ -111,14 +142,14 @@ GoFly GPS for Mac 不是定位工具。它用**你的** Xcode 签名 Team 构建
 
 ### 第一次打开 GoFly GPS
 
-1. 在 idevice_pair 选择这台 iPhone，选择 **Remote Pairing** 并保存文件。传到 iPhone 后，先连接 **LocalDevVPN**，再到 GoFly GPS 点**导入配对文件**，选择 `.plist` 或 `.pairfile`。若出现本地网络权限提示，请允许，首次检查超时可以重试。下方内置 SideStore 步骤导出的同一份 Remote Pairing 文件也可使用。
-2. 依次允许定位与本地网络，并连接 LocalDevVPN；若 App 提示下载设备支持（DDI），保持网络连接按画面提示完成即可开始使用。
+1. 在 idevice_pair 选择这台 iPhone，选择 **Remote Pairing** 并保存文件。传到 iPhone 后，先连接 **Clash Mi**，再到 GoFly GPS 点**导入配对文件**，选择 `.plist` 或 `.pairfile`。若出现本地网络权限提示，请允许，首次检查超时可以重试。下方内置 SideStore 步骤导出的同一份 Remote Pairing 文件也可使用。
+2. 依次允许定位与本地网络，并连接 Clash Mi；若 App 提示下载设备支持（DDI），保持网络连接按画面提示完成即可开始使用。
 
-Remote Pairing 文件若未包含设备 UDID，GoFly 会通过 LocalDevVPN 验证这台 iPhone 后才保存。本版的配对文件导入流程尚待真机验证。IPA 版不需要 Mac App；Mac 安装版仍使用原来的 USB 配对流程。2026-11-02 已用 SideStore 实机验证导入、瞬移、路线后台移动，以及手机重启后的定位；已修正自动漫步在后台运行的问题（后台中一段走完时，原地等待下一条道路规划完成，不再暂停），已实机测试成功。
+Remote Pairing 文件若未包含设备 UDID，GoFly 会通过 VPN 通道验证这台 iPhone 后才保存。本版的配对文件导入流程尚待真机验证。IPA 版不需要 Mac App；Mac 安装版仍使用原来的 USB 配对流程。2026-11-02 已用 SideStore 实机验证导入、瞬移、路线后台移动，以及手机重启后的定位；已修正自动漫步在后台运行的问题（后台中一段走完时，原地等待下一条道路规划完成，不再暂停），已实机测试成功。
 
 ### LiveContainer 与内置 SideStore Nightly 安装设置
 
-在电脑下载最新版 [iloader](https://github.com/nab138/iloader/releases/latest) 和 [idevice_pair](https://github.com/jkcoxson/idevice_pair/releases/latest)，并在 iPhone 安装 [LocalDevVPN](https://apps.apple.com/us/app/localdevvpn/id6755608044)。Remote Pairing 需要 iOS 17.4 或更新版。GoFly GPS 仍需要 iOS 26 或更新版。
+在电脑下载最新版 [iloader](https://github.com/nab138/iloader/releases/latest) 和 [idevice_pair](https://github.com/jkcoxson/idevice_pair/releases/latest)，并在 iPhone 安装 [Clash Mi](https://apps.apple.com/app/clash-mi/id6744321968)。Remote Pairing 需要 iOS 17.4 或更新版。GoFly GPS 仍需要 iOS 26 或更新版。
 
 #### 安装 Nightly
 
@@ -150,7 +181,7 @@ GoFly 维护者在内置 SideStore 登录时先遇到 HTTP 403，接着遇到 HT
 #### 登录、刷新并导入证书
 
 1. 在内置 SideStore 使用与 iloader 相同的 Apple ID 登录，完成双重认证。
-2. 连接 **LocalDevVPN**，回到内置 SideStore，点 **My Apps → Refresh All** 并确认成功。
+2. 连接 **Clash Mi**，回到内置 SideStore，点 **My Apps → Refresh All** 并确认成功。
 3. 退出内置 SideStore，回到 LiveContainer，前往 **Settings → Import Certificate from SideStore** 并确认。按钮变成 **Remove Certificate** 代表导入成功。
 4. 打开 **JIT-Less Mode Diagnose** 确认设置状态。[官方安装后设置](https://livecontainer.github.io/docs/installation/lc_sidestore#setup-after-installing)
 
@@ -167,13 +198,15 @@ GoFly 维护者在内置 SideStore 登录时先遇到 HTTP 403，接着遇到 HT
 
 ### 2. 用 prompt 创建自动化
 
+运行自动化前，先在 Clash Mi 选择 Loopback 配置并手动连接一次，允许 iOS 添加 VPN 配置。
+
 在“快捷指令”App 打开 **自动化**，创建新的自动化并粘贴这段 prompt：
 
 ```text
 创建一个名为“LiveContainer 自动重签”的自动化快捷指令。
 1. 每天晚上10点
 2. 获取当前连接的 Wi‑Fi 网络名称（SSID）。如果没有获取到名称，就结束快捷指令。
-3. 使用 LocalDevVPN 的连接操作开启 VPN，然后等待 5 秒。
+3. 添加 Clash Mi 的“ON/OFF”操作，将选项设为“ON”，然后等待 5 秒。
 4. 执行“Refresh All Apps”操作，
    让 LiveContainer 内置的 SideStore 重新签名并刷新 App。
 ```
@@ -205,7 +238,7 @@ Refresh All Apps 本身就会显示通知，自动化不需要再添加通知。
 
 把 GitHub 网址连同下面的 prompt 贴给能运行 shell 命令（最好也能操作你的电脑）的 AI 助手：
 
-**通过 Mac App（DMG）安装：**
+**方式一：Mac App（DMG）＋ Clash Mi**
 
 ```text
 请帮我从 https://github.com/nevenhsu/GoFly-GPS 安装 GoFly GPS。
@@ -217,29 +250,44 @@ Refresh All Apps 本身就会显示通知，自动化不需要再添加通知。
 3. 挂载 DMG，在终端运行 `bash /Volumes/GoFly/install.sh`。不要双击、不要用
    sudo、不要关闭 Gatekeeper。出现替换提示时，必须我确认才回答 y。
 4. 打开 GoFly GPS for Mac，带着我逐步操作。Apple 登录、双重认证、钥匙串密码提示、
-   iPhone 信任、开发者模式、VPN 权限与安装 LocalDevVPN 由我自己处理。不要要求我把
+   iPhone 信任、开发者模式、VPN 权限与安装 Clash Mi 由我自己处理。不要要求我把
    密码、配对文件或 token 贴到聊天里。
-5. 不要卸载任何东西、不要删除 App 数据。中断时使用 App 内的“重新开始”，不要自行
+5. Mac App 进入 iPhone 步骤时，按 README“设置 Clash Mi”带我完成：iPhone 通过 USB
+   连接并解锁后，在 Mac App 点“在 iPhone 上打开导入界面”。我在 iPhone 上确认
+   “内核覆写”是内置-覆写、点添加、选择 GoFly Loopback、连接、允许 VPN，并在
+   Clash Mi“应用设置”打开始终保持连接，再打开 GoFly。
+6. 不要卸载任何东西、不要删除 App 数据。中断时使用 App 内的“重新开始”，不要自行
    想办法接续。
-6. 报告已完成的项目、我还要在 iPhone 上做的事，以及阻碍。安装成功不代表模拟定位
+7. 报告已完成的项目、我还要在 iPhone 上做的事，以及阻碍。安装成功不代表模拟定位
    一定可用，请另外说明。
 ```
 
-**通过 SideStore 安装 `.ipa`：**
+**方式二：LiveContainer ＋ SideStore（`.ipa`）＋ Clash Mi**（不需要 Mac App）
 
 ```text
-请帮我通过 SideStore 从 https://github.com/nevenhsu/GoFly-GPS 安装 GoFly GPS（IPA）。
+请帮我用 LiveContainer、内置的 SideStore 与 Clash Mi，从
+https://github.com/nevenhsu/GoFly-GPS 安装 GoFly GPS（IPA）。
 
 1. 先读该项目的 README.zh-Hans.md 与 docs/AI-INSTALL.md。
 2. 不要从源码构建。把最新 Release 的 GoFly-GPS-<版本>.ipa 与 .sha256
    下载到一个全新的空文件夹，运行 `shasum -a 256 -c`，结果不是 OK 就停止。
-3. 按 README 的 LiveContainer + SideStore Nightly 流程引导我使用 idevice_pair 完成
-   Remote Pairing，并在登录前设置 Anisette。接着在 SideStore（My Apps -> +）
-   安装 GoFly GPS IPA，并在首次打开 GoFly GPS 时导入这台 iPhone 的 Remote Pairing 配对文件。
-4. 若 Apple ID 登录失败，按 README 中对应的疑难排解处理（电脑上的 iloader 或内置 SideStore）。
-5. Apple ID 登录、双重认证、iPhone 信任、开发者模式与 VPN 权限由我自己处理；不要要求我
+3. 先按 README“设置 Clash Mi”带我在 iPhone 上完成：安装 Clash Mi、手动导入
+   GoFly Loopback 链接并让“内核覆写”保持内置-覆写、连接、允许 VPN，再打开
+   始终保持连接。
+4. 按 README“LiveContainer 与内置 SideStore Nightly 安装设置”带我完成：
+   a. 用 iloader 通过 USB 安装 LiveContainer + SideStore（Nightly）。
+   b. iPhone 通过 USB 连接并解锁，在 idevice_pair 创建 Remote Pairing（RPPairing）
+      配对文件，点 Validate 确认、保存后传到 iPhone。
+   c. 把这个配对文件导入内置 SideStore（Settings -> Pairing File Management ->
+      Remote Pairing File），并设为首选。
+   d. 登录前先设置 Anisette，登录后在 Clash Mi 连接状态下 Refresh All，
+      再把证书导入 LiveContainer。
+   e. 在 LiveContainer 安装 GoFly GPS IPA，于 Clash Mi 连接状态下打开，
+      并在 GoFly GPS 导入同一个 Remote Pairing 配对文件。
+5. 若 Apple ID 登录失败，按 README 中对应的疑难排解处理（电脑上的 iloader 或内置 SideStore）。
+6. Apple ID 登录、双重认证、iPhone 信任、开发者模式与 VPN 权限由我自己处理；不要要求我
    在聊天里提供密码、配对文件或 token。
-6. 报告已完成的项目、我还要在 iPhone 上做的事，以及阻碍。安装成功与模拟定位可用请分开说明。
+7. 报告已完成的项目、我还要在 iPhone 上做的事，以及阻碍。安装成功与模拟定位可用请分开说明。
 ```
 
 给 AI 助手的完整操作说明在 [docs/AI-INSTALL.md](docs/AI-INSTALL.md)。
@@ -254,12 +302,12 @@ Refresh All Apps 本身就会显示通知，自动化不需要再添加通知。
 | 找不到 iPhone | 使用数据线、解锁手机、点“信任”、开启开发者模式（需重启）。 |
 | “无法完成安装前检查” | 按**再检查一次**。若手机上已有 GoFly GPS，点侧栏的设备，使用 **Renew Signing**。 |
 | iPhone 上的 App 打不开 | 签名已过期。从 Mac App 或 SideStore／AltStore 延长签名，数据会保留。 |
-| LocalDevVPN 已开但 GoFly GPS 无法继续 | 确认 VPN 实际已连接且已允许，再回 GoFly GPS 重试。 |
+| Clash Mi 已开但 GoFly GPS 无法继续 | 确认已选择 Loopback 配置，且 VPN 已允许并连接，再回 GoFly GPS 重试。 |
 | 在 LiveContainer 内使用 GoFly 时出现“后台运行被拒绝” | 在 LiveContainer 的 **Apps** 长按 **GoFly GPS**，点 **Settings**，开启 **Fix Background Processing Tasks**。重新打开 GoFly，再启动路线或漫步。如果找不到开关，请更新 [LiveContainer Nightly](https://github.com/LiveContainer/LiveContainer/releases/tag/nightly)。 |
 | 内置 SideStore 登录出现 HTTP 403 | 关闭 **On-Device Anisette**，选择可用的远程服务器，执行 **Fetch → Save as Overrides**。接着检查 Client Info。[登录前设置 Anisette](#登录前设置-anisette) |
 | 内置 SideStore 登录出现 HTTP 503 | 先 Fetch 并保存，再检查 **Client Info**，只将 `macOS;` 改成 `Mac OS X;`。[登录前设置 Anisette](#登录前设置-anisette) |
 | 电脑上的 iloader 无法登录 Apple ID | iloader 2.4.1 可能返回 HTTP 503，2.4.2 在部分账号可能返回 `-22410` 或 `-23782`。GoFly 维护者使用自行打包的 [iloader PR #1205](https://github.com/nab138/iloader/pull/1205) 版本。也可以等包含登录修复的 [iloader 官方新版](https://github.com/nab138/iloader/releases/latest)。 |
-| SideStore 安装或刷新时出现“Operation Failed … unable to reach the device endpoint … `DeviceEndpointNotInitialized`” | LocalDevVPN 显示已连接，但 SideStore 通过它连不到这台 iPhone。**重启 iPhone**，重新连接 Wi‑Fi 与 LocalDevVPN 后，再回 SideStore 重试。 |
+| SideStore 安装或刷新时出现“Operation Failed … unable to reach the device endpoint … `DeviceEndpointNotInitialized`” | Clash Mi 显示已连接，但 SideStore 通过它连不到这台 iPhone。**重启 iPhone**，重新连接 Wi‑Fi 与 Clash Mi 后，再回 SideStore 重试。 |
 
 ## 从源码构建
 

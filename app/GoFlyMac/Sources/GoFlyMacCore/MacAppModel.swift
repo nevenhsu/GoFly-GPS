@@ -110,6 +110,11 @@ public final class MacAppModel {
         setup?.hasUnfinishedTransaction == true ? .deviceDetail : .install
     }
 
+    private var canChangeSigningTeamForRestart: Bool {
+        guard setup?.pendingTransaction?.mode == .install, let snapshot = setup?.snapshot else { return false }
+        return snapshot.stage == .artifact && !snapshot.installationConfirmed
+    }
+
     public func restoreSetup() async {
         await setup?.restore()
         if let identity = setup?.pendingTransaction {
@@ -117,8 +122,8 @@ public final class MacAppModel {
             let transport = setup?.pendingTransaction?.transport ?? .usb
             selectedTransport = transport
             selectedDeviceSnapshot = ConnectedDevice(id: identity.deviceID, name: "", transport: transport)
-            selectedTeamID = identity.teamID
-            preferences.set(identity.teamID, forKey: Self.selectedTeamKey)
+            selectInterruptedTransactionTeam(identity.teamID)
+            preferences.set(selectedTeamID, forKey: Self.selectedTeamKey)
             firstInstall = identity.mode == .install
             route = setup?.hasUnfinishedTransaction == true ? .deviceDetail : .install
         } else if setup?.failure != nil {
@@ -173,6 +178,30 @@ public final class MacAppModel {
     /// Phones holding the selected Team's registration slots, shown when Apple
     /// refuses a new phone. Nil until loaded or when the read fails.
     public private(set) var registeredDevices: [RegisteredDevice]?
+
+    public enum ClashMiImportState: Equatable, Sendable { case idle, opening, opened, failed(String) }
+    /// Result of the last "Open import on iPhone" request.
+    public private(set) var clashMiImport: ClashMiImportState = .idle
+
+    /// Opens Clash Mi's add-profile screen with the GoFly Loopback link on the
+    /// iPhone. Saving, connecting and allowing the VPN stay on the iPhone.
+    public func openClashMiImport() {
+        guard clashMiImport != .opening,
+              let deviceID = selected?.id ?? setup?.pendingTransaction?.deviceID else { return }
+        clashMiImport = .opening
+        Task {
+            let request = CheckRequest(action: .openClashMiImport, deviceID: deviceID)
+            do {
+                let data = try await live.check(request)
+                _ = try ResponseDecoder.decode(data, for: request, as: ClashMiImportResult.self)
+                clashMiImport = .opened
+            } catch CheckFailure.service(let code) {
+                clashMiImport = .failed(code)
+            } catch {
+                clashMiImport = .failed("operation-failed")
+            }
+        }
+    }
 
     public func loadRegisteredDevices() {
         guard let teamID = selectedTeam?.teamID ?? setup?.pendingTransaction?.teamID else { return }
@@ -669,10 +698,11 @@ public final class MacAppModel {
     public func restartInterruptedSetup() {
         guard !busy, let setup, setup.isRestored, setup.hasUnfinishedTransaction,
               let identity = setup.pendingTransaction else { return }
-        // The interrupted transaction pins its Team. When Xcode no longer has
-        // that account, the fresh transaction signs with the current Team.
+        // A first install interrupted during signing has not written an app.
+        // Once installation may have started, preserve the original app identity.
         let pinnedTeamAvailable = environment.map { $0.teams.contains { $0.teamID == identity.teamID } } ?? true
-        guard let teamID = pinnedTeamAvailable ? identity.teamID : selectedTeam?.teamID,
+        let selectedRestartTeam = canChangeSigningTeamForRestart ? selectedTeam?.teamID : nil
+        guard let teamID = selectedRestartTeam ?? (pinnedTeamAvailable ? identity.teamID : selectedTeam?.teamID),
               let options = try? MacSetupOptions(teamID: teamID, allowProvisioningUpdates: true) else { return }
         do {
             try setup.beginRestart(deviceID: identity.deviceID, options: options)
@@ -689,9 +719,14 @@ public final class MacAppModel {
         let transport = setup?.pendingTransaction?.transport ?? .usb
         selectedTransport = transport
         selectedDeviceSnapshot = ConnectedDevice(id: identity.deviceID, name: "", transport: transport)
-        selectedTeamID = identity.teamID
+        selectInterruptedTransactionTeam(identity.teamID)
         firstInstall = identity.mode == .install
         route = .deviceDetail
+    }
+
+    private func selectInterruptedTransactionTeam(_ teamID: String) {
+        if canChangeSigningTeamForRestart, selectedTeamID != nil { return }
+        selectedTeamID = teamID
     }
 
     #if DEBUG

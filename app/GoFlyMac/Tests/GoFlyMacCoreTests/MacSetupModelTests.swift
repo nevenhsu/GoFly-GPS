@@ -658,7 +658,7 @@ private struct RenewChecker: MacChecking {
                        "developerMode": true, "installed": true, "vpnInstalled": true]
         case .registeredDevices:
             payload = ["devices": []]
-        case .ipaRelease, .ipaImport:
+        case .ipaRelease, .ipaImport, .openClashMiImport:
             throw CheckFailure.service("release-unavailable")
         }
         return try JSONSerialization.data(withJSONObject: [

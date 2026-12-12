@@ -2,14 +2,14 @@ import Foundation
 
 /// The connection errors every connection check reports, in the order a person
 /// fixes them: Wi-Fi first, then the Local Network permission, then the
-/// LocalDevVPN tunnel. Onboarding (R04.a), the VPN settings page and the map
+/// Clash Mi tunnel. Onboarding (R04.a), the VPN settings page and the map
 /// show only the first one that applies.
 public enum ConnectionIssue: Equatable, Sendable {
     /// Button: Settings, opens the iPhone Settings app.
     case wifiNotConnected
     /// Button: Settings, opens GoFly's page in the Settings app.
     case localNetworkNotAllowed
-    /// Button: Connect, opens the LocalDevVPN app.
+    /// Button: Connect, opens the Clash Mi app.
     case vpnNotConnected
 
     /// - Parameters:

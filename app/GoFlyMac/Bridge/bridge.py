@@ -55,7 +55,7 @@ except ImportError:  # direct script execution from the Bridge directory
 
 BridgeError = WireError
 DEFAULT_TARGET_NAME = "GoFly"
-LOCALDEVVPN_BUNDLE_ID = "com.jkcoxson.LocalDevVPN"
+CLASH_MI_BUNDLE_ID = "com.nebula.clashmi"
 MINIMUM_FREE_SPACE_GB = 40
 PLANNED_XCODE_MINIMUM_MACOS_VERSION = "26.6"
 USB = "USB"
@@ -262,6 +262,17 @@ def _version_tuple(value: Any) -> tuple[int, ...] | None:
         return None
     parts = [int(part) for part in value.split(".")]
     return tuple(parts + [0] * (4 - len(parts)))
+
+
+CLASH_MI_BUNDLE_ID = "com.nebula.clashmi"
+# Same link as GoFly's Import Loopback Profile (GoFlyExternalLinks): the pinned
+# profile plus Clash Mi's built-in core override, which supplies DNS.
+CLASH_MI_IMPORT_URL = (
+    "clashmi://install-config?name=GoFly%20Loopback"
+    "&url=https%3A%2F%2Fraw.githubusercontent.com%2Fbarismd%2FBariStore%2F"
+    "d1fa8c85faa0cd9a80e0cd4ca34092eaa0086cab%2Fdocs%2Floopback.yaml"
+    "&overwrite=true"
+)
 
 
 def _safe_process(arguments: list[str], *, env: Mapping[str, str] | None = None, timeout: int = 30) -> tuple[int, bytes]:
@@ -746,6 +757,36 @@ class Bridge:
                 names[identity] = name
         return names
 
+    def open_clash_mi_import(self, device_id: str) -> dict[str, Any]:
+        """Open Clash Mi's add-profile screen on the iPhone with the Loopback link.
+
+        The person still saves the profile, connects and allows the VPN on the
+        iPhone; iOS gives no way to do that from a computer.
+        """
+        if not Path("/usr/bin/xcrun").is_file():
+            raise BridgeError("environment-not-ready")
+        env = os.environ.copy()
+        env["DEVELOPER_DIR"] = str(self.config.developer_directory)
+        with tempfile.TemporaryDirectory(prefix="goflymac-clashmi-") as temporary:
+            output = Path(temporary) / "launch.json"
+            status, _ = _safe_process(["/usr/bin/xcrun", "devicectl", "device", "process", "launch",
+                                       # devicectl matches the UDID case-sensitively, upper case.
+                                       "--device", device_id.upper(), "--payload-url", CLASH_MI_IMPORT_URL,
+                                       "--json-output", str(output), CLASH_MI_BUNDLE_ID], env=env, timeout=40)
+            if status == 0:
+                return {"opened": True}
+            try:
+                detail = output.read_text(encoding="utf-8")[:65536]
+            except OSError:
+                detail = ""
+        if "is not installed" in detail:
+            raise BridgeError("clashmi-not-installed")
+        if "Locked" in detail or "locked" in detail:
+            raise BridgeError("device-locked")
+        if "not found" in detail or "no devices" in detail.lower():
+            raise BridgeError("device-disconnected")
+        raise BridgeError("operation-failed")
+
     def registered_devices(self, team_id: str) -> dict[str, Any]:
         identities = self._profile_device_ids(team_id)
         names = self._xcode_device_names() if identities else {}
@@ -842,7 +883,8 @@ class Bridge:
             raise BridgeError("operation-failed")
         return True, target
 
-    def inspect(self, target: str, bundle_id: str, selected_transport: str | None = None) -> dict[str, Any]:
+    def inspect(self, target: str, bundle_id: str, selected_transport: str | None = None,
+                legacy_bundle_id: str | None = None) -> dict[str, Any]:
         target = _normalized_udid(target) or (_ for _ in ()).throw(BridgeError("invalid-request"))
         raw = self._raw_devices()
         item, serial, connection = self._find_device(raw, target, selected_transport)
@@ -854,7 +896,12 @@ class Bridge:
                 if not values["supportedOS"]:
                     raise BridgeError("unsupported-os")
                 installed, info = self._installed_info(client, bundle_id=bundle_id)
-                vpn_installed, _ = self._installed_info(client, bundle_id=LOCALDEVVPN_BUNDLE_ID)
+                if installed is not True and legacy_bundle_id is not None:
+                    # An app installed under the Team's earlier ID keeps that ID.
+                    legacy_installed, legacy_info = self._installed_info(client, bundle_id=legacy_bundle_id)
+                    if legacy_installed is True:
+                        installed, info = legacy_installed, legacy_info
+                vpn_installed, _ = self._installed_info(client, bundle_id=CLASH_MI_BUNDLE_ID)
             finally:
                 with contextlib.suppress(Exception):
                     _await(getattr(client, "close")())
@@ -913,9 +960,12 @@ class Bridge:
                 payload = self.ipa_release(request.get("version"))
             elif action == "ipaImport":
                 payload = self.ipa_import(request)
+            elif action == "openClashMiImport":
+                payload = self.open_clash_mi_import(_normalized_udid(request["deviceID"]))
             else:
-                from Setup.setup_protocol import bundle_id_for_team
-                payload = self.inspect(request["deviceID"], bundle_id_for_team(request["teamID"]), request.get("transport"))
+                from Setup.setup_protocol import bundle_id_for_team, legacy_bundle_id_for_team
+                payload = self.inspect(request["deviceID"], bundle_id_for_team(request["teamID"]), request.get("transport"),
+                                       legacy_bundle_id=legacy_bundle_id_for_team(request["teamID"]))
             return wire_response(request, status="ok", payload=payload)
         except BridgeError as error:
             return wire_response(request, status="error", code=error.code)
@@ -928,7 +978,8 @@ def _validate_request(request: Any) -> str:
         raise BridgeError("invalid-request")
     wire_request_id(request)
     action = wire_action(request)
-    if action not in {"environment", "devices", "inspect", "registeredDevices", "ipaRelease", "ipaImport"}:
+    if action not in {"environment", "devices", "inspect", "registeredDevices", "ipaRelease", "ipaImport",
+                  "openClashMiImport"}:
         raise BridgeError("invalid-request")
     allowed = {"requestID", "action"}
     if action == "ipaRelease" and "version" in request:
@@ -949,6 +1000,10 @@ def _validate_request(request: Any) -> str:
         allowed.add("teamID")
         team_id = request.get("teamID")
         if not isinstance(team_id, str) or TEAM_RE.fullmatch(team_id) is None:
+            raise BridgeError("invalid-request")
+    if action == "openClashMiImport":
+        allowed.add("deviceID")
+        if _normalized_udid(request.get("deviceID")) is None:
             raise BridgeError("invalid-request")
     if action in {"inspect"}:
         allowed.update({"deviceID", "teamID"})
@@ -1063,18 +1118,18 @@ def _setup_error_payload(request: Any, config: Any = None) -> dict[str, Any]:
 
 def _setup_response(value: Mapping[str, Any], config: Config, *, producer_factory: Any = None) -> dict[str, Any]:
     try:
-        from Setup.setup_adapters import PinnedPymobiledeviceAdapter, PinnedXcodeProcessAdapter, close_async_runtime
+        from Setup.setup_adapters import PinnedPymobiledeviceAdapter, close_async_runtime
         from Setup.ipa_resign import IpaResignProcessAdapter
         from Setup.setup_config import SetupConfiguration
         from Setup.setup_producer import SetupProducer
-        from Setup.setup_protocol import bundle_id_for_team, decode_request
+        from Setup.setup_protocol import decode_request, resolve_bundle_id
         from Setup.setup_support import PinnedSupportAdapter
     except ImportError:
-        from setup_adapters import PinnedPymobiledeviceAdapter, PinnedXcodeProcessAdapter, close_async_runtime
+        from setup_adapters import PinnedPymobiledeviceAdapter, close_async_runtime
         from ipa_resign import IpaResignProcessAdapter
         from setup_config import SetupConfiguration
         from setup_producer import SetupProducer
-        from setup_protocol import bundle_id_for_team, decode_request
+        from setup_protocol import decode_request, resolve_bundle_id
         from setup_support import PinnedSupportAdapter
     bundle_config = config
     setup_config = None
@@ -1094,7 +1149,23 @@ def _setup_response(value: Mapping[str, Any], config: Config, *, producer_factor
                 request.device_id is None or journal.get("deviceID") == request.device_id
             ):
                 team_id = journal.get("intent", {}).get("teamID")
-        target_bundle_id = bundle_id_for_team(team_id) if team_id is not None else None
+        target_bundle_id = None
+        if team_id is not None:
+            def legacy_installed(legacy: str) -> bool | None:
+                if request.device_id is None or request.action == "status":
+                    return None
+                probe = PinnedPymobiledeviceAdapter(state_root=bundle_config.state_root, target_bundle_id=legacy)
+                return probe.installed(request.device_id, request.transport or "usb").present
+            target_bundle_id = resolve_bundle_id(team_id, legacy_installed)
+        if target_bundle_id is not None and request.action == "status":
+            # A status read keeps the ID its transaction was started with.
+            try:
+                from Setup.setup_journal import JournalStore
+            except ImportError:
+                from setup_journal import JournalStore
+            journal = JournalStore(bundle_config.state_root).read()
+            if isinstance(journal, dict) and journal.get("intent", {}).get("teamID") == team_id:
+                target_bundle_id = journal.get("intent", {}).get("targetBundleID") or target_bundle_id
         setup_config = SetupConfiguration.from_bundle(
             bundle_config.resources_root,
             bundle_config.developer_directory,
@@ -1107,10 +1178,8 @@ def _setup_response(value: Mapping[str, Any], config: Config, *, producer_factor
         else:
             device = PinnedPymobiledeviceAdapter(state_root=setup_config.state_root,
                                                  target_bundle_id=setup_config.target_bundle_id)
-            # The app bundle installs the saved, verified IPA; source builds stay
-            # only in the maintainer's development mode.
-            process_type = PinnedXcodeProcessAdapter if setup_config.development_mode else IpaResignProcessAdapter
-            producer = SetupProducer(setup_config, device=device, process=process_type(setup_config),
+            # Every install re-signs the saved, verified IPA; GoFly is never built from source.
+            producer = SetupProducer(setup_config, device=device, process=IpaResignProcessAdapter(setup_config),
                                      support=PinnedSupportAdapter(device))
         payload = producer.handle(request).as_dict()
         from Setup.setup_protocol import _response_payload
@@ -1146,7 +1215,8 @@ def run_stdio(config: Config, *, stdin: Any = None, setup_producer_factory: Any 
         action = wire_action(value)
     except WireError as error:
         return wire_response(None, status="error", code=error.code)
-    if action in {"environment", "devices", "inspect", "registeredDevices", "ipaRelease", "ipaImport"}:
+    if action in {"environment", "devices", "inspect", "registeredDevices", "ipaRelease", "ipaImport",
+                  "openClashMiImport"}:
         try:
             _validate_request(value)
             return Bridge(config).handle(value)

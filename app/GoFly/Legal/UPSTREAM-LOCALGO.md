@@ -14,7 +14,7 @@
 | CodeEditorView | 0.15.4，`aba6c189bb2f6fd9d7b8e9f5739aeb3c8c7e3254` | 保留上游鎖檔；驗證介面不使用編輯器 |
 | Rearrange | 1.8.1，`5ff7f3363f7a08f77e0d761e38e6add31c2136e1` | 保留上游鎖檔 |
 | DDI | DeveloperDiskImageService 內 HTTPS GitHub 來源 | 使用者開始準備才下載；來源可變，需另記實機版本才能重現 |
-| LocalDevVPN | 使用者另裝 | 不在此來源或產物中 |
+| Clash Mi | 使用者另裝 | 不在此來源或產物中 |
 
 原樣檔案 SHA-256：
 

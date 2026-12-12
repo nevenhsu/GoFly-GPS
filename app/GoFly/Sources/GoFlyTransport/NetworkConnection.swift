@@ -28,7 +28,7 @@ final class NetworkConnection: TunnelConnection, @unchecked Sendable {
         // A refusal means the route reached iPhone but nothing listens there,
         // e.g. on cellular only. Waiting cannot fix that, so report it now.
         case .waiting(.posix(.ECONNREFUSED)): .unavailable(detail: detail(for: state, path: path))
-        // LocalDevVPN may still be bringing up its route after app switching.
+        // Clash Mi may still be bringing up its route after app switching.
         // Keep this connection alive so Network.framework can recover. The
         // owning ProbeOperation still enforces its original two-second bound.
         case .waiting, .preparing: .pending(detail: detail(for: state, path: path))

@@ -98,11 +98,15 @@ enum SetupWireJSON {
 import Foundation
 
 /// Live requests are deliberately a closed, read-only set.
-/// `ipaRelease` reads GitHub; `ipaImport` replaces only GoFly's saved IPA (§5.5).
-public enum CheckAction: String, Codable, Sendable { case environment, devices, inspect, registeredDevices, ipaRelease, ipaImport }
+/// `ipaRelease` reads GitHub; `ipaImport` replaces only GoFly's saved IPA (§5.5);
+/// `openClashMiImport` opens Clash Mi's add-profile screen on the iPhone.
+public enum CheckAction: String, Codable, Sendable {
+    case environment, devices, inspect, registeredDevices, ipaRelease, ipaImport, openClashMiImport
+}
 
 public enum MacBundleIdentifier {
     private static let prefix = "com.neven.gofly."
+    private static let alternateSuffix = ".ios"
 
     public static func forTeamID(_ teamID: String) -> String? {
         guard setupFullMatch(teamID, "^[A-Z0-9]{10}$") else { return nil }
@@ -110,7 +114,13 @@ public enum MacBundleIdentifier {
     }
 
     public static func isGoFly(_ value: String) -> Bool {
-        setupFullMatch(value, "^com\\.neven\\.gofly\\.[a-z0-9]{10}$")
+        let primary = value.hasSuffix(alternateSuffix) ? String(value.dropLast(alternateSuffix.count)) : value
+        return setupFullMatch(primary, "^com\\.neven\\.gofly\\.[a-z0-9]{10}$")
+    }
+
+    public static func matchesTeam(_ value: String, teamID: String) -> Bool {
+        guard let primary = forTeamID(teamID) else { return false }
+        return value == primary || value == primary + alternateSuffix
     }
 }
 
@@ -349,6 +359,7 @@ public struct RegisteredDevice: Codable, Identifiable, Equatable, Sendable {
 }
 
 public struct RegisteredDeviceList: Codable, Sendable { public let devices: [RegisteredDevice] }
+public struct ClashMiImportResult: Codable, Sendable { public let opened: Bool }
 
 public enum CheckFailure: Error, Equatable, Sendable {
     case bundleInvalid, unavailable, invalidResponse, timeout, cancelled, service(String)
@@ -420,7 +431,8 @@ public enum ResponseDecoder {
                     "device-values-unavailable", "runtime-api-mismatch", "timeout", "configuration-invalid",
                     "invalid-config", "storage-unavailable", "ipa-missing", "ipa-invalid",
                     "ipa-signature-missing", "ipa-signature-invalid", "ipa-protocol-unsupported", "ipa-downgrade",
-                    "ipa-download-failed", "release-unavailable", "ipa-import-space-insufficient"]
+                    "ipa-download-failed", "release-unavailable", "ipa-import-space-insufficient",
+                    "clashmi-not-installed", "device-locked"]
                 guard let code = envelope.code, safeCodes.contains(code) else { throw CheckFailure.invalidResponse }
                 throw CheckFailure.service(code)
             }
@@ -616,7 +628,7 @@ public enum MacSetupResponseDecoder {
         "signing-required", "signature-invalid", "artifact-mismatch", "support-unavailable",
         "pairing-unknown", "pairing-rejected", "handoff-unknown", "commit-unknown",
         "transaction-unknown", "transaction-conflict", "busy", "cancelled", "timeout",
-        "storage-unavailable", "operation-failed", "device-limit-reached", "developer-untrusted",
+        "storage-unavailable", "operation-failed", "device-limit-reached", "bundle-id-unavailable", "developer-untrusted",
         "ipa-missing", "ipa-invalid", "ipa-signature-invalid", "ipa-protocol-unsupported",
         "ipa-resign-space-insufficient"
     ]
@@ -665,7 +677,7 @@ public enum MacSetupResponseDecoder {
                 guard let app = raw as? [String: Any],
                       keys(app, required: ["bundleID", "build", "profileSHA256", "executableSHA256"]),
                       let bundleID = app["bundleID"] as? String,
-                      MacBundleIdentifier.forTeamID(team ?? "") == bundleID,
+                      MacBundleIdentifier.matchesTeam(bundleID, teamID: team ?? ""),
                       let value = app["build"] as? String, !value.isEmpty, value.utf8.count <= 128,
                       !value.unicodeScalars.contains(where: CharacterSet.controlCharacters.contains),
                       let profile = app["profileSHA256"] as? String, hash(profile),

@@ -192,7 +192,7 @@ struct GoFlyWelcomeView: View {
     let onNext: @MainActor () -> Void
 
     var body: some View {
-        // LocalDevVPN setup belongs to the VPN page, so Welcome carries no body copy.
+        // Clash Mi setup belongs to the VPN page, so Welcome carries no body copy.
         GoFlyOnboardingPage(title: "onboarding.welcome.title", symbol: .nav) {
             EmptyView()
         } actions: {
@@ -447,14 +447,18 @@ private struct GoFlyVPNOnboardingView: View {
                                            accessibilityID: "onboarding.vpn.stepLocalNetwork",
                                            action: openAppSettings)
                     instructionSeparator
-                    GoFlyVPNInstructionRow(number: 3, titleKey: "onboarding.vpn.step2",
-                                           showsChevron: true, accessibilityID: "onboarding.vpn.step2",
-                                           action: openLocalDevVPN)
+                    GoFlyVPNInstructionRow(number: 3, titleKey: "vpn.importLoopback",
+                                           showsChevron: true, accessibilityID: "onboarding.vpn.importLoopback",
+                                           action: importLoopbackProfile)
                     instructionSeparator
-                    GoFlyVPNInstructionRow(number: 4, titleKey: "onboarding.vpn.step3",
+                    GoFlyVPNInstructionRow(number: 4, titleKey: "onboarding.vpn.step2",
+                                           showsChevron: true, accessibilityID: "onboarding.vpn.step2",
+                                           action: openClashMi)
+                    instructionSeparator
+                    GoFlyVPNInstructionRow(number: 5, titleKey: "onboarding.vpn.step3",
                                            accessibilityID: "onboarding.vpn.step3")
                     instructionSeparator
-                    GoFlyVPNInstructionRow(number: 5, titleKey: "onboarding.vpn.step4",
+                    GoFlyVPNInstructionRow(number: 6, titleKey: "onboarding.vpn.step4",
                                            accessibilityID: "onboarding.vpn.step4",
                                            action: controller.checkConnection)
                 }
@@ -545,7 +549,7 @@ private struct GoFlyVPNOnboardingView: View {
             GoFlyVPNHelpPage(onReturn: recheckAfterHelp)
         }
         // R07.s follows the VPN page: a Remote Pairing file without a UDID is verified
-        // over Local Network and LocalDevVPN, which the steps before it set up.
+        // over Local Network and Clash Mi, which the steps before it set up.
         .navigationDestination(isPresented: $showingPairingImport) {
             // The device-support download opens over this page; it stays on the
             // pairing step until the download finishes, never back to the VPN page.
@@ -661,10 +665,16 @@ private struct GoFlyVPNOnboardingView: View {
         }
     }
 
-    private func openLocalDevVPN() {
+    private func openClashMi() {
         externalOpenFailed = false
         externalOpenFailureKey = "onboarding.vpn.externalOpenFailed"
-        GoFlyExternalLinks.openLocalDevVPN { externalOpenFailed = !$0 }
+        GoFlyExternalLinks.openClashMi { externalOpenFailed = !$0 }
+    }
+
+    private func importLoopbackProfile() {
+        externalOpenFailed = false
+        externalOpenFailureKey = "onboarding.vpn.externalOpenFailed"
+        GoFlyExternalLinks.importLoopbackProfile { externalOpenFailed = !$0 }
     }
 
     private var localNetworkStatusText: String {

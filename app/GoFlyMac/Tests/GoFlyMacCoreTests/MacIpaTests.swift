@@ -10,12 +10,14 @@ private actor IpaChecker: MacChecking {
     let installedBuild: String
     let release: [String: Any]?
     let importFailure: String?
+    let clashMiFailure: String?
     private(set) var requests: [[String: String]] = []
 
     init(saved: [String: Any]?, installed: Bool, installedVersion: String = "1.0.14", installedBuild: String = "3",
-         release: [String: Any]? = nil, importFailure: String? = nil) {
+         release: [String: Any]? = nil, importFailure: String? = nil, clashMiFailure: String? = nil) {
         self.saved = saved; self.installed = installed; self.installedVersion = installedVersion
         self.installedBuild = installedBuild; self.release = release; self.importFailure = importFailure
+        self.clashMiFailure = clashMiFailure
     }
 
     func check(_ request: CheckRequest) async throws -> Data {
@@ -36,6 +38,9 @@ private actor IpaChecker: MacChecking {
                        "appBuild": installed ? installedBuild : NSNull(), "teamID": "ABCDE12345"]
         case .registeredDevices:
             payload = ["devices": []]
+        case .openClashMiImport:
+            if let clashMiFailure { throw CheckFailure.service(clashMiFailure) }
+            payload = ["opened": true]
         case .ipaRelease:
             guard let release else { throw CheckFailure.service("release-unavailable") }
             payload = release
@@ -182,7 +187,7 @@ private actor SimulatedPhoneOverRealBridge: MacChecking {
 
     func check(_ request: CheckRequest) async throws -> Data {
         switch request.action {
-        case .environment, .ipaImport, .ipaRelease, .registeredDevices:
+        case .environment, .ipaImport, .ipaRelease, .registeredDevices, .openClashMiImport:
             return try await real.check(request)
         case .devices:
             let payload: [String: Any] = ["devices": [
@@ -298,4 +303,21 @@ private actor SimulatedPhoneOverRealBridge: MacChecking {
     m2.importSelectedIpa()
     try await idle(m2)
     #expect(m2.ipaFailure == .service("ipa-downgrade"))
+}
+
+@Test @MainActor func openClashMiImportTargetsTheSelectedIPhoneAndReportsTheResult() async throws {
+    let checker = IpaChecker(saved: nil, installed: true)
+    let m = try await model(checker)
+    #expect(m.clashMiImport == .idle)
+    m.openClashMiImport()
+    for _ in 0..<400 where m.clashMiImport == .opening { try await Task.sleep(for: .milliseconds(5)) }
+    #expect(m.clashMiImport == .opened)
+    let request = try #require(await checker.requests.last)
+    #expect(request["action"] == "openClashMiImport")
+    #expect(request["deviceID"] == "device-a")
+
+    let missing = try await model(IpaChecker(saved: nil, installed: true, clashMiFailure: "clashmi-not-installed"))
+    missing.openClashMiImport()
+    for _ in 0..<400 where missing.clashMiImport == .opening { try await Task.sleep(for: .milliseconds(5)) }
+    #expect(missing.clashMiImport == .failed("clashmi-not-installed"))
 }

@@ -89,7 +89,7 @@ final class GoFlySetupBootstrap: ObservableObject {
         let requiresPairingImport = !requiresMacSetup
         #endif
         // First-run onboarding imports the pairing file after its VPN page (R07.s),
-        // once Local Network and LocalDevVPN can verify a UDID-less Remote Pairing
+        // once Local Network and Clash Mi can verify a UDID-less Remote Pairing
         // file. Only an already onboarded install without pairing stops here.
         let onboarded = UserDefaults.standard.bool(forKey: "gofly.onboarding.complete")
 

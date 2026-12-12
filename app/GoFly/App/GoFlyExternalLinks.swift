@@ -44,8 +44,32 @@ enum GoFlyLiveContainerHost {
 
 @MainActor
 enum GoFlyExternalLinks {
-    static func openLocalDevVPN(completion: @escaping @MainActor (Bool) -> Void) {
-        UIApplication.shared.open(URL(string: "localdevvpn://")!, options: [:]) { accepted in
+    private static let clashMiStoreURL = URL(string: "https://apps.apple.com/app/clash-mi/id6744321968")!
+    // Pin the reviewed direct-only profile so an upstream edit cannot change its routes.
+    private static let loopbackProfileURL =
+        "https://raw.githubusercontent.com/barismd/BariStore/d1fa8c85faa0cd9a80e0cd4ca34092eaa0086cab/docs/loopback.yaml"
+
+    static func openClashMi(completion: @escaping @MainActor (Bool) -> Void) {
+        openClashMiURL(URL(string: "clashmi://")!, completion: completion)
+    }
+
+    static func importLoopbackProfile(completion: @escaping @MainActor (Bool) -> Void) {
+        var link = URLComponents()
+        link.scheme = "clashmi"
+        link.host = "install-config"
+        link.queryItems = [
+            URLQueryItem(name: "name", value: "GoFly Loopback"),
+            URLQueryItem(name: "url", value: loopbackProfileURL),
+            // Clash Mi's built-in core override supplies DNS. The profile has no
+            // dns section, so without it every lookup through the tunnel fails.
+            URLQueryItem(name: "overwrite", value: "true")
+        ]
+        guard let url = link.url else { return completion(false) }
+        openClashMiURL(url, completion: completion)
+    }
+
+    private static func openClashMiURL(_ url: URL, completion: @escaping @MainActor (Bool) -> Void) {
+        UIApplication.shared.open(url, options: [:]) { accepted in
             Task { @MainActor in
                 if accepted { completion(true) } else { openStore(completion: completion) }
             }
@@ -53,7 +77,7 @@ enum GoFlyExternalLinks {
     }
 
     static func openStore(completion: @escaping @MainActor (Bool) -> Void) {
-        UIApplication.shared.open(URL(string: "https://apps.apple.com/app/localdevvpn/id6755608044")!, options: [:]) { accepted in
+        UIApplication.shared.open(clashMiStoreURL, options: [:]) { accepted in
             Task { @MainActor in completion(accepted) }
         }
     }

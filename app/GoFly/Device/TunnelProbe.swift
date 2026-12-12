@@ -5,7 +5,7 @@ import GoFlyTransport
 #if !targetEnvironment(simulator)
 import Darwin
 
-/// A fresh TCP probe for the fixed LocalDevVPN endpoint.
+/// A fresh TCP probe for the fixed Clash Mi endpoint.
 enum TunnelProbe {
     static func run() throws {
         let descriptor = socket(AF_INET, SOCK_STREAM, 0)
@@ -41,7 +41,7 @@ func localTunnelAddress() throws -> sockaddr_in {
     address.sin_len = UInt8(MemoryLayout<sockaddr_in>.stride)
     address.sin_family = sa_family_t(AF_INET)
     address.sin_port = in_port_t(port).bigEndian
-    // The transport is a LocalDevVPN host with a discovered port, never user/defaults input.
+    // The transport is a Clash Mi host with a discovered port, never user/defaults input.
     _ = LocalTunnelEndpoint.host.withCString { inet_pton(AF_INET, $0, &address.sin_addr) }
     return address
 }

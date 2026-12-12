@@ -70,7 +70,7 @@ and implementation specification have not been selected yet.
 
 ## iOS 實機測試安裝
 
-- 實機測試安裝／更新一律使用 `bash scripts/install-ios-test.sh`，或相同的正式 Mac setup producer；不可只執行 Xcode／`devicectl install` 後宣告完成。先核對 USB 裝置與 Xcode 登入帳號，再執行唯讀 `--action preflight`；取得使用者安裝授權後才執行 `--action apply`。
+- 實機測試安裝／更新一律使用 `bash scripts/install-ios-test.sh`，或相同的正式 Mac setup producer；兩者都只安裝用使用者 Team 重簽的已簽章 IPA（腳本用 `--ipa <path>`，同目錄要有 `.ipa.sig`；未指定時用 Mac App 已存的 IPA），不從原始碼建置 GoFly；不可只執行 Xcode／`devicectl install` 後宣告完成。先核對 USB 裝置與 Xcode 登入帳號，再執行唯讀 `--action preflight`；取得使用者安裝授權後才執行 `--action apply`。
 - 此 producer 的固定 `pymobiledevice3` 版本需要讀取系統 `/var/run/usbmuxd`。受限命令列會因 `PermissionError` 把實際裝置誤報為 `device-disconnected`，即使 Xcode Device Hub 看得到手機。Codex 中從第一次唯讀 `preflight` 起，及後續 `apply`，都要用 `sandbox_permissions: "require_escalated"` 執行正式腳本；不要先在受限模式重試，也不要改用 `sudo` 或另一套安裝命令。若升權遭拒，停止並回報阻礙。
 - 簽署 Team 不寫死：每次安裝前以 `defaults read com.apple.dt.Xcode IDEProvisioningTeamByIdentifier` 讀取 Xcode 目前登入帳號的 Team ID，並明確傳入 `--team`；若有多個 Team 或讀不到，停止並詢問使用者，不自行猜測、不沿用舊 Team。曾淘汰的舊 Team `NHW5EDBH4P` 與 `48XD59469V` 不再固定使用。使用者授權 Apple 佈建更新時，`--allow-provisioning-updates` 必須同時帶在 `preflight` 與 `apply`。
 - 首次 `--mode install`；已有 App 使用 `--mode renew` 覆蓋更新並保留資料。兩者都須確認 App、這支手機的配對匯入與必要裝置支援；重新簽名／更新也不能略過配對。不卸載、不清除偏好設定／最愛／路線。只有 `complete=true` 且 `installationConfirmed`、`pairingImported`、`supportObserved` 全為 true 才算完成。

@@ -441,6 +441,8 @@ private actor CaptureChecker: MacChecking {
             if screen == "D16" { throw CheckFailure.service("ipa-signature-invalid") }
             payload = ["version": "1.0.0", "build": "24", "macProtocol": 1, "supported": true,
                        "source": "url", "sourceName": "GoFly-GPS-1.0.0.ipa"]
+        case .openClashMiImport:
+            payload = ["opened": true]
         }
         return try JSONSerialization.data(withJSONObject: [
             "requestID": request.requestID, "status": "ok", "payload": payload,

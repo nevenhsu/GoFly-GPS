@@ -82,7 +82,7 @@
 "env.e04.row.waiting" = "Waiting…";
 "env.e04.row.detect" = "GoFly detects Xcode";
 "env.e04.row.advance" = "Continues automatically when installed";
-"env.e04.banner.title" = "While you wait: install LocalDevVPN from the App Store on your iPhone";
+"env.e04.banner.title" = "While you wait: install Clash Mi from the App Store on your iPhone";
 "env.e04.banner.body" = "GoFly needs it on your iPhone. You can also get its cable ready.";
 "env.e04.action" = "Waiting for Xcode…";
 "env.e05.crumb" = "Mac environment › Xcode components";
@@ -218,6 +218,8 @@
 "device.d14.banner.detail" = "Choose “Start over” to check iPhone again and sign from the beginning. The interrupted operation won’t continue.";
 "device.d14.generic.title" = "The operation wasn’t completed";
 "device.d14.generic.detail" = "Choose “Start over” to check iPhone again and run the operation from the beginning.";
+"device.d14.iphoneSteps.title" = "GoFly is on iPhone. Before you click Start over, on iPhone:";
+"device.d14.iphoneSteps.open.detail" = "Open GoFly until you see its home screen, then click Start over on Mac.";
 "device.d14.support" = "Verify pairing and device support";
 "device.d14.waiting" = "Waiting for iPhone confirmation";
 "device.d14.stage.done" = "Done";
@@ -239,7 +241,7 @@
 "device.signature.remaining" = "%d days left";
 "device.auto-renew.title" = "Automatically renew signing";
 "device.auto-renew.detail" = "When GoFly for Mac is open, renew automatically with fewer than 4 days left";
-"device.vpn.title" = "LocalDevVPN";
+"device.vpn.title" = "Clash Mi";
 "device.status.pending" = "Needs confirmation";
 "device.status.installed" = "Installed";
 "device.status.notInstalled" = "Not installed";
@@ -321,9 +323,9 @@
 "setup.keychain.allow" = "Allow";
 "setup.keychain.caption" = "Enter your Mac login password, then choose “Always Allow” so signing will not ask again. Choosing “Deny” will fail the installation.";
 "setup.activation.trust.title" = "Trust the developer";
-"setup.activation.trust.detail" = "Settings › General › VPN & Device Management › tap your Apple Account › Trust";
-"setup.activation.vpn.title" = "Install LocalDevVPN";
-"setup.activation.vpn.detail" = "Search the App Store for LocalDevVPN; allow VPN setup on first launch";
+"setup.activation.trust.detail" = "Settings › General › VPN & Device Management › tap your Apple Account › Trust. Needed on first install and after switching Apple accounts.";
+"setup.activation.vpn.title" = "Install Clash Mi";
+"setup.activation.vpn.detail" = "Install Clash Mi from the App Store and import the Loopback profile (the button below opens it on the iPhone). In Clash Mi, select GoFly Loopback, connect, and allow the VPN. Then turn on Always Connected in App Settings so the VPN reconnects on its own.";
 "setup.activation.open.title" = "Open GoFly";
 "setup.activation.open.detail" = "After the GoFly home screen appears, Mac will finish automatically";
 "setup.activation.waiting" = "Waiting for GoFly to open on iPhone";
@@ -341,7 +343,7 @@
 "setup.complete.preserved.title" = "iPhone data and settings";
 "setup.complete.preserved.value" = "Preserved";
 "setup.complete.use.title" = "Use on iPhone";
-"setup.complete.use.value" = "Open LocalDevVPN, then GoFly";
+"setup.complete.use.value" = "Connect the Loopback profile in Clash Mi, then open GoFly";
 "setup.complete.action" = "Done";
 "setup.progress.build" = "Build GoFly";
 "setup.progress.sign" = "Sign";
@@ -367,7 +369,7 @@
 "setup.failure.trust" = "Unlock iPhone and confirm that this Mac is trusted.";
 "setup.failure.developerMode" = "Turn on Developer Mode on iPhone.";
 "setup.failure.alreadyInstalled" = "GoFly is already installed. Return to the device page to renew or update.";
-"setup.failure.activation" = "The activation receipt has not been read. Complete the iPhone steps, then check again.";
+"setup.failure.activation" = "Mac hasn't read the iPhone's activation receipt yet. Finish the iPhone steps below, especially trusting the developer account, then click Start over. GoFly and its data on iPhone stay as they are.";
 "setup.failure.disconnected" = "Reconnect the original USB iPhone.";
 "setup.failure.wifi" = "Wi-Fi pairing or connection could not be verified. Use USB to renew signing.";
 "auto-renew.sleep-assertion.reason" = "GoFly is automatically renewing signing";
@@ -379,6 +381,7 @@
 "auto-renew.notification.failed.body" = "Open GoFly to check the connection or restart using USB.";
 "setup.failure.generic" = "Installation is incomplete. Check the device status again.";
 "setup.failure.deviceLimit" = "Your Apple account has reached its limit of registered iPhones, so Apple won’t sign GoFly for this phone. Use an iPhone already registered to this account, or remove a phone from the account and try again.";
+"setup.failure.bundleIDUnavailable" = "Apple reports that this account's own GoFly App ID is registered to another account, so GoFly can't be signed with it. Use another Apple account.";
 "setup.deviceLimit.title" = "Phones registered to this account (%d)";
 "setup.deviceLimit.unnamed" = "iPhone (name unknown)";
 "setup.deviceLimit.note" = "Read from this account’s signing profiles on this Mac. GoFly can’t remove phones from a free account; once a slot frees up, choose “Start over”.";
@@ -449,3 +452,11 @@
 "setup.failure.ipaMissing" = "No verified GoFly IPA is saved, or it changed on this Mac. Go back to the device page and choose Choose Another IPA… to download or pick one again.";
 "ipa.failure.noSpace" = "Not enough free storage on this Mac to download or save the IPA. Free up disk space and try again.";
 "setup.failure.resignNoSpace" = "Not enough free storage on this Mac to unpack or re-sign the GoFly IPA. Free up disk space, then choose “Start over”.";
+
+/* Open Clash Mi import on iPhone */
+"clashmi.import.button" = "Open Import on iPhone";
+"clashmi.import.opening" = "Opening Clash Mi on the iPhone…";
+"clashmi.import.opened" = "Clash Mi is open on the iPhone. Tap ✓ to save, select GoFly Loopback, then connect and allow the VPN. Last, turn on Always Connected in App Settings.";
+"clashmi.import.notInstalled" = "Clash Mi isn't on this iPhone yet. Install it from the App Store, then try again.";
+"clashmi.import.locked" = "Unlock the iPhone, then try again.";
+"clashmi.import.failed" = "Mac couldn't open Clash Mi on the iPhone. In GoFly, tap Import Loopback Profile instead.";
