@@ -159,7 +159,7 @@ Download the latest [iloader](https://github.com/nab138/iloader/releases/latest)
 
 1. Back up any existing LiveContainer data before updating. Keep the original app installed.
 2. Connect the iPhone over USB, unlock it, and tap **Trust** if prompted.
-3. Open iloader, select the iPhone, sign in with your Apple ID, and install **LiveContainer + SideStore (Nightly)**. See the [official installation guide](https://livecontainer.github.io/docs/installation/lc_sidestore#method-2-iloader).
+3. Open iloader (2.4.3 or later), select the iPhone, choose **Reset Anisette State**, sign in with your Apple ID, and install **LiveContainer + SideStore (Nightly)**. See the [official installation guide](https://livecontainer.github.io/docs/installation/lc_sidestore#method-2-iloader).
 4. On the iPhone, trust the developer in **Settings → General → VPN & Device Management** and follow any restart prompt. If needed, enable **Developer Mode** in **Settings → Privacy & Security** and restart as prompted.
 
 #### Create and import a Remote Pairing file with idevice_pair
@@ -318,7 +318,7 @@ The full runbook for AI assistants is in [docs/AI-INSTALL.md](docs/AI-INSTALL.md
 | GoFly in LiveContainer shows “Background mode declined” | In LiveContainer, hold **GoFly GPS** on the **Apps** tab, tap **Settings**, then turn on **Fix Background Processing Tasks**. Reopen GoFly and start the route or wander again. If the switch is missing, update [LiveContainer Nightly](https://github.com/LiveContainer/LiveContainer/releases/tag/nightly). |
 | Built-in SideStore sign-in shows HTTP 403 | Turn off **On-Device Anisette**, select a working remote server, then use **Fetch → Save as Overrides** before checking Client Info. [Anisette setup](#configure-anisette-before-signing-in) |
 | Built-in SideStore sign-in shows HTTP 503 | Fetch and save first, then check **Client Info** and change only `macOS;` to `Mac OS X;`. [Anisette setup](#configure-anisette-before-signing-in) |
-| Apple ID sign-in fails in desktop iloader | iloader 2.4.1 may return HTTP 503, and 2.4.2 may return `-22410` or `-23782` on some accounts. The GoFly maintainer used a self-built copy from [iloader PR #1205](https://github.com/nab138/iloader/pull/1205). You can also wait for an [official iloader release](https://github.com/nab138/iloader/releases/latest) with the sign-in fix. |
+| Apple ID sign-in fails in desktop iloader | Update to [iloader 2.4.3 or later](https://github.com/nab138/iloader/releases/latest), which fixes the HTTP 503, `-22410` and `-23782` sign-in errors of 2.4.1–2.4.2. Choose **Reset Anisette State** in iloader before signing in. |
 | SideStore shows “Operation Failed … unable to reach the device endpoint … `DeviceEndpointNotInitialized`” when installing or refreshing | Clash Mi shows connected but SideStore can't reach the iPhone through it. **Restart your iPhone**, reconnect Wi‑Fi and Clash Mi, then try again in SideStore. |
 
 ## Build from source

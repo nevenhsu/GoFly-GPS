@@ -40,7 +40,7 @@ Both tools use the same unsigned IPA and the user's own Apple ID. This route doe
 
 - iPhone on iOS 26+ with **Developer Mode** enabled (**Settings → Privacy & Security → Developer Mode**, requires a restart).
 - [Clash Mi with the Loopback profile](../README.md#set-up-clash-mi) on iPhone, with permission to add a VPN configuration and access to Wi-Fi. Set up the profile manually from the guide if GoFly has not been installed yet.
-- A computer with [iloader](https://github.com/nab138/iloader/releases/latest), [idevice_pair](https://github.com/jkcoxson/idevice_pair/releases/latest), and a USB data cable.
+- A computer with [iloader](https://github.com/nab138/iloader/releases/latest) 2.4.3 or later (choose **Reset Anisette State** before sign-in), [idevice_pair](https://github.com/jkcoxson/idevice_pair/releases/latest), and a USB data cable.
 
 ### SideStore (.ipa) step-by-step
 

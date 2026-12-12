@@ -155,7 +155,7 @@ Remote Pairing 文件若未包含设备 UDID，GoFly 会通过 VPN 通道验证�
 
 1. 若已有 LiveContainer 数据，先备份并保留原 App。
 2. 用 USB 将 iPhone 连接到电脑，解锁后按提示点击“信任这台电脑”。
-3. 打开 iloader，选择 iPhone，登录 Apple ID，安装 **LiveContainer + SideStore（Nightly）**。[官方安装说明](https://livecontainer.github.io/docs/installation/lc_sidestore#method-2-iloader)
+3. 打开 iloader（2.4.3 或更高版本），选择 iPhone，先点 **Reset Anisette State**，再登录 Apple ID，安装 **LiveContainer + SideStore（Nightly）**。[官方安装说明](https://livecontainer.github.io/docs/installation/lc_sidestore#method-2-iloader)
 4. 在 iPhone 的“设置 → 通用 → VPN 与设备管理”信任开发者，并按提示重启。若尚未启用开发者模式，到“设置 → 隐私与安全性 → 开发者模式”启用并按提示重启。
 
 #### 使用 idevice_pair 建立并导入 Remote Pairing 配对文件
@@ -306,7 +306,7 @@ https://github.com/nevenhsu/GoFly-GPS 安装 GoFly GPS（IPA）。
 | 在 LiveContainer 内使用 GoFly 时出现“后台运行被拒绝” | 在 LiveContainer 的 **Apps** 长按 **GoFly GPS**，点 **Settings**，开启 **Fix Background Processing Tasks**。重新打开 GoFly，再启动路线或漫步。如果找不到开关，请更新 [LiveContainer Nightly](https://github.com/LiveContainer/LiveContainer/releases/tag/nightly)。 |
 | 内置 SideStore 登录出现 HTTP 403 | 关闭 **On-Device Anisette**，选择可用的远程服务器，执行 **Fetch → Save as Overrides**。接着检查 Client Info。[登录前设置 Anisette](#登录前设置-anisette) |
 | 内置 SideStore 登录出现 HTTP 503 | 先 Fetch 并保存，再检查 **Client Info**，只将 `macOS;` 改成 `Mac OS X;`。[登录前设置 Anisette](#登录前设置-anisette) |
-| 电脑上的 iloader 无法登录 Apple ID | iloader 2.4.1 可能返回 HTTP 503，2.4.2 在部分账号可能返回 `-22410` 或 `-23782`。GoFly 维护者使用自行打包的 [iloader PR #1205](https://github.com/nab138/iloader/pull/1205) 版本。也可以等包含登录修复的 [iloader 官方新版](https://github.com/nab138/iloader/releases/latest)。 |
+| 电脑上的 iloader 无法登录 Apple ID | 请更新到 [iloader 2.4.3 或更高版本](https://github.com/nab138/iloader/releases/latest)，已修复 2.4.1–2.4.2 的 HTTP 503、`-22410`、`-23782` 登录错误。登录前先在 iloader 点 **Reset Anisette State**。 |
 | SideStore 安装或刷新时出现“Operation Failed … unable to reach the device endpoint … `DeviceEndpointNotInitialized`” | Clash Mi 显示已连接，但 SideStore 通过它连不到这台 iPhone。**重启 iPhone**，重新连接 Wi‑Fi 与 Clash Mi 后，再回 SideStore 重试。 |
 
 ## 从源码构建
