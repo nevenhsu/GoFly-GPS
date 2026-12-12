@@ -1,0 +1,27 @@
+# GoFly Loopback profile for Clash Mi (mihomo).
+# Sends what the iPhone addresses to 10.7.0.1 back to the iPhone itself
+# (tun.loopback-address), so GoFly can reach the device's own services, the same
+# address LocalDevVPN uses. Everything else goes out directly; there is no proxy.
+mode: rule
+# No proxy: Clash Mi takes a profile only if it has this key.
+proxies: []
+rules:
+  - MATCH,DIRECT
+# The tunnel takes over the iPhone's DNS, so the core must answer it; without
+# this section every lookup fails and apps such as maps show no data.
+dns:
+  enable: true
+  ipv6: false
+  enhanced-mode: redir-host
+  nameserver:
+    - 223.5.5.5
+    - 1.1.1.1
+    - 8.8.8.8
+tun:
+  enable: true
+  stack: gvisor
+  auto-route: true
+  dns-hijack:
+    - any:53
+  loopback-address:
+    - 10.7.0.1
