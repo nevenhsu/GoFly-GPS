@@ -26,7 +26,7 @@ The Mac app signs and installs GoFly GPS, delivers this iPhone's pairing and req
 5. On the iPhone, follow [Set up Clash Mi](../README.md#set-up-clash-mi):
    - The user installs Clash Mi 1.0.34.2000 or later from the App Store.
    - With the iPhone on USB and unlocked, click **Open Import on iPhone** in the Mac app. It opens Clash Mi's add screen with the GoFly Loopback profile filled in. If it reports that Clash Mi is not installed or the iPhone is locked, have the user fix that and click again.
-   - The user keeps **Core Override** on 內置-覆寫 (built-in override) and taps **Add**. Without it the profile has no DNS and the map stays blank.
+   - The user keeps **Core Override** on 內置-覆寫 (built-in override) and taps **Add**.
    - The user selects **GoFly Loopback**, turns on the connection, allows the VPN configuration, and turns on **Always Connected** (始終保持連線) in Clash Mi's App Settings. The Mac cannot toggle Clash Mi settings or its connection.
    - Then the user opens GoFly GPS. Wait for the Mac app to confirm installation, pairing import, and device preparation.
 
@@ -55,6 +55,7 @@ Both tools use the same unsigned IPA and the user's own Apple ID. This route doe
 2. **Set up LiveContainer with built-in SideStore (Nightly):**
    - Follow the [README setup](../README.md#set-up-livecontainer-with-built-in-sidestore-nightly) for installation, Remote Pairing with idevice_pair, Anisette, and certificate import. The user enters Apple ID credentials and completes two-factor authentication directly.
    - If the user prefers standalone SideStore, follow the [official SideStore setup guide](https://docs.sidestore.io/docs/installation/install).
+   - In SideStore, **Settings → Connection Config → Device IP** must be set by hand to `10.7.0.1` (keep RemotePair Port as is), then reopen SideStore. See [Point SideStore at Clash Mi](../README.md#point-sidestore-at-clash-mi).
 
 3. **Install GoFly GPS in SideStore:**
    - Confirm Wi-Fi and **Clash Mi** are connected.

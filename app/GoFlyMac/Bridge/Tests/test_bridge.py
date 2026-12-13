@@ -142,7 +142,9 @@ class BridgeTests(unittest.TestCase):
         arguments = process.call_args.args[0]
         self.assertEqual(arguments[-1], "com.nebula.clashmi")
         self.assertEqual(arguments[arguments.index("--device") + 1], UDID.upper())
-        self.assertIn("overwrite=true", arguments[arguments.index("--payload-url") + 1])
+        payload_url = arguments[arguments.index("--payload-url") + 1]
+        self.assertIn("iamgasgass.github.io%2FiLoaderX%2FLoopback.yaml", payload_url)
+        self.assertIn("overwrite=true", payload_url)
 
         def failing(reason):
             def run(arguments, **_):

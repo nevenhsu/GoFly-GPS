@@ -45,9 +45,9 @@ enum GoFlyLiveContainerHost {
 @MainActor
 enum GoFlyExternalLinks {
     private static let clashMiStoreURL = URL(string: "https://apps.apple.com/app/clash-mi/id6744321968")!
-    // Pin the reviewed direct-only profile so an upstream edit cannot change its routes.
-    private static let loopbackProfileURL =
-        "https://raw.githubusercontent.com/barismd/BariStore/d1fa8c85faa0cd9a80e0cd4ca34092eaa0086cab/docs/loopback.yaml"
+    // Direct-only loopback profile with its own DNS section, verified on device with
+    // SideStore refresh and GoFly (iOS 27.2.1, 2026-12).
+    private static let loopbackProfileURL = "https://iamgasgass.github.io/iLoaderX/Loopback.yaml"
 
     static func openClashMi(completion: @escaping @MainActor (Bool) -> Void) {
         openClashMiURL(URL(string: "clashmi://")!, completion: completion)
@@ -60,8 +60,7 @@ enum GoFlyExternalLinks {
         link.queryItems = [
             URLQueryItem(name: "name", value: "GoFly Loopback"),
             URLQueryItem(name: "url", value: loopbackProfileURL),
-            // Clash Mi's built-in core override supplies DNS. The profile has no
-            // dns section, so without it every lookup through the tunnel fails.
+            // Keep Clash Mi's built-in core override (內置-覆寫) on the imported profile.
             URLQueryItem(name: "overwrite", value: "true")
         ]
         guard let url = link.url else { return completion(false) }

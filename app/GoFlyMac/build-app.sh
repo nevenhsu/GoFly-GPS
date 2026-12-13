@@ -126,7 +126,7 @@ info = {
     "CFBundleExecutable": "GoFlyMac",
     "CFBundleIconFile": "AppIcon",
     "CFBundlePackageType": "APPL",
-    "CFBundleShortVersionString": "1.2.0",
+    "CFBundleShortVersionString": "1.2.1",
     "CFBundleVersion": "1",
     "LSMinimumSystemVersion": "15.0",
     "NSHighResolutionCapable": True,

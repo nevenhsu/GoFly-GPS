@@ -265,12 +265,11 @@ def _version_tuple(value: Any) -> tuple[int, ...] | None:
 
 
 CLASH_MI_BUNDLE_ID = "com.nebula.clashmi"
-# Same link as GoFly's Import Loopback Profile (GoFlyExternalLinks): the pinned
-# profile plus Clash Mi's built-in core override, which supplies DNS.
+# Same link as GoFly's Import Loopback Profile (GoFlyExternalLinks): the loopback
+# profile with Clash Mi's built-in core override (內置-覆寫).
 CLASH_MI_IMPORT_URL = (
     "clashmi://install-config?name=GoFly%20Loopback"
-    "&url=https%3A%2F%2Fraw.githubusercontent.com%2Fbarismd%2FBariStore%2F"
-    "d1fa8c85faa0cd9a80e0cd4ca34092eaa0086cab%2Fdocs%2Floopback.yaml"
+    "&url=https%3A%2F%2Fiamgasgass.github.io%2FiLoaderX%2FLoopback.yaml"
     "&overwrite=true"
 )
 
