@@ -10,6 +10,14 @@ GoFly GPS 是一個讓你在自己的 iPhone 上選擇並移動模擬 GPS 位置
 
 **開發狀態（2026-11-02）：GoFly GPS iOS App 已開發完成。** 可透過 GoFly GPS for Mac 安裝，或使用 SideStore／AltStore 安裝 IPA。已知限制與尚待驗證項目見下方說明。
 
+## 三種安裝方式
+
+| 安裝方式 | 配對 | 續簽 |
+| --- | --- | --- |
+| [GoFly GPS for Mac](#安裝dmg) | Mac App 透過 USB 安裝並交付配對資料。 | 在 Mac App 按 **Renew Signing**，或保持開啟以自動延長簽名。 |
+| [SideStore Nightly + LiveContainer](#livecontainer-與內建-sidestore-nightly-安裝設定) | 用 **idevice_pair** 建立 Remote Pairing 檔，供內建 SideStore 和 GoFly 匯入。 | 捷徑使用 [**LiveContainer → Refresh All Apps**](#每天晚上自動刷新內建-sidestore)。 |
+| [獨立版 SideStore Nightly](#用獨立版-sidestore-nightly-安裝) | 配對只需 **iloader**。開啟 **Manage Pairing File**，按 **SideStore** 那一列的 **Place**。GoFly 要求配對檔時，再用 iloader 匯出。 | 捷徑使用 [**SideStore → Refresh All Apps**](#每天晚上自動續簽獨立版-sidestore-nightly)。 |
+
 ## iPhone App 的功能
 
 **Light 外觀**
@@ -72,7 +80,7 @@ GoFly GPS 是一個讓你在自己的 iPhone 上選擇並移動模擬 GPS 位置
 
 ## Mac App 的功能
 
-GoFly GPS for Mac 不是定位工具。它用**你的** Xcode 簽名 Team 建置 iPhone App、安裝到你連接的 iPhone、交付 iPhone App 需要的配對與裝置支援，並且要等 iPhone 回報後才顯示完成。之後可以經由 USB 或 Wi‑Fi **延長簽名**；Mac App 開著時，簽名快到期會自動延長。延長簽名時 App 內的資料會保留。
+GoFly GPS for Mac 不是定位工具。它用**你的** Xcode 簽名 Team 重新簽署已驗證的 IPA、安裝到你連接的 iPhone、交付 iPhone App 需要的配對與裝置支援，並且要等 iPhone 回報後才顯示完成。之後可以經由 USB 或 Wi‑Fi **延長簽名**；Mac App 開著時，簽名快到期會自動延長。延長簽名時 App 內的資料會保留。
 
 ## 需求
 
@@ -107,17 +115,17 @@ GoFly GPS for Mac 不是定位工具。它用**你的** Xcode 簽名 Team 建置
 
 這個 App 使用 ad-hoc 簽署、**未經公證**，所以不能直接雙擊開啟，請用上面的安裝腳本。若你自己拖曳 App，請執行 `xattr -dr com.apple.quarantine /Applications/GoFly.app`。
 
-## 用 SideStore 或 AltStore 安裝 IPA
+## 用 SideStore Nightly 安裝 IPA
 
-不想用 Mac App 時，可以用 [SideStore](https://sidestore.io) 或 [AltStore](https://altstore.io) 以你自己的 Apple ID 重新簽名並安裝 IPA。兩者使用同一份 IPA，第一次開啟時要匯入這支 iPhone 的配對檔。 也可以[在 LiveContainer 內執行 GoFly](#在-livecontainer-內執行-gofly-gps)。
+不想用 Mac App 時，可以用 [SideStore](https://sidestore.io) 或 [AltStore](https://altstore.io) 以自己的 Apple ID 重新簽名並安裝同一份 IPA。獨立版 SideStore 請依下方步驟安裝。也可以[在 LiveContainer 內執行 GoFly](#在-livecontainer-內執行-gofly-gps)。
 
 **準備**
 
 - iPhone：iOS 26 以上，已開啟**開發者模式**。
 - 已安裝 [Clash Mi](https://apps.apple.com/app/clash-mi/id6744321968) 並匯入 Loopback 設定、允許新增 VPN；使用 GoFly GPS 時連上 Wi‑Fi。
-- 一台有 USB 資料線的電腦，安裝 [iloader](https://github.com/nab138/iloader/releases/latest) 和 [idevice_pair](https://github.com/jkcoxson/idevice_pair/releases/latest)，用於安裝與配對。
+- 一台裝有 [iloader](https://github.com/nab138/iloader/releases/latest) 的電腦和一條 USB 資料線。
 
-**安裝（SideStore `.ipa` 流程）**
+### 用獨立版 SideStore Nightly 安裝
 
 1. 從[GoFly GPS 1.2.2 Release](https://github.com/nevenhsu/GoFly-GPS/releases/tag/v1.2.2)（iOS build 1）下載 `GoFly-GPS-1.2.2.ipa` 與 `GoFly-GPS-1.2.2.ipa.sha256`，核對校驗碼（結果須為 `OK`）：
 
@@ -126,9 +134,9 @@ GoFly GPS for Mac 不是定位工具。它用**你的** Xcode 簽名 Team 建置
    ```
 
    核對無誤後，把 `.ipa` 傳到 iPhone（AirDrop、iCloud 雲碟或「檔案」App）。
-2. 依下方[流程設定 LiveContainer 與內建 SideStore Nightly](#livecontainer-與內建-sidestore-nightly-安裝設定)，或參考[獨立版 SideStore 的官方安裝說明](https://docs.sidestore.io/docs/installation/install)。
+2. 在 iloader 選 **SideStore (Nightly)**，依 [SideStore 官方安裝說明](https://docs.sidestore.io/docs/installation/install)完成設定。要放入 SideStore 的配對檔時，先用 USB 連接並解鎖 iPhone，在 iloader 選取這支 iPhone，開啟 **Manage Pairing File**，再按 **SideStore** 那一列的 **Place**。
 3. 依[讓 SideStore 走 Clash Mi](#讓-sidestore-走-clash-mi) 把 SideStore 的 **Device IP** 設為 `10.7.0.1`。確認 Wi‑Fi 與 **Clash Mi** 仍保持連線，在 SideStore 的 **My Apps → ＋** 選擇剛剛傳入的 `GoFly-GPS-1.2.2.ipa`，等待重新簽名與安裝完成（若系統要求，請到「設定 › 一般 › VPN 與裝置管理」信任開發者）。
-4. 免費 Apple ID 的簽名約 7 天，請保持 Wi‑Fi 與 Clash Mi 連線，定期在 SideStore 重新整理 SideStore 與 GoFly GPS；重新整理會保留 App 內的資料，請勿卸載。
+4. 免費 Apple ID 的簽名約 7 天，請保持 Wi‑Fi 與 Clash Mi 連線，定期在 SideStore 重新整理 SideStore 與 GoFly GPS，或[設定自動續簽](#每天晚上自動續簽獨立版-sidestore-nightly)。重新整理會保留 App 內的資料。
 
 若改用 **AltStore**：依 [AltStore 說明](https://faq.altstore.io/)在電腦安裝 AltServer、在 iPhone 安裝 AltStore，同樣在 **My Apps → ＋** 選擇已核對的 `.ipa` 安裝，並定期重新整理。
 
@@ -144,8 +152,9 @@ GoFly GPS for Mac 不是定位工具。它用**你的** Xcode 簽名 Team 建置
 
 ### 第一次開啟 GoFly GPS
 
-1. 在 idevice_pair 選取這支 iPhone，選 **Remote Pairing** 並儲存檔案。傳到 iPhone 後，先連上 **Clash Mi**，再到 GoFly GPS 點**匯入配對檔**，選取 `.plist` 或 `.pairfile`。若出現區域網路權限提示，請允許，首次檢查逾時可再試一次。下方內建 SideStore 步驟匯出的同一份 Remote Pairing 檔也可使用。
-2. 依序允許定位與區域網路，並連上 Clash Mi；若 App 提示下載裝置支援（DDI），保持網路連線依畫面指示完成即可開始使用。
+1. 依畫面處理定位與區域網路權限，連上 **Clash Mi** 並通過 VPN 檢查。
+2. GoFly GPS 提示匯入配對檔時，在 iloader 的 **Manage Pairing File → Export (Not Recommended)** 儲存這支 iPhone 的 `pairingFile.plist`，傳到 iPhone，再從 GoFly GPS 的**匯入配對檔**選取。SideStore 那一列的 **Place** 會把配對檔放進 SideStore，GoFly GPS 需另外匯入。若在 LiveContainer 內執行，選取下方設定流程準備的 Remote Pairing 檔。
+3. 若 GoFly GPS 提示下載裝置支援（DDI），請保持網路連線並依畫面指示完成。
 
 Remote Pairing 檔若未包含裝置 UDID，GoFly 會透過 VPN 通道驗證這支 iPhone 後才儲存。本版的配對檔匯入流程尚待實機驗收。IPA 版不需要 Mac App；Mac 安裝版仍使用原本的 USB 配對流程。2026-11-02 已用 SideStore 實機驗證匯入、瞬移、路線背景移動，以及手機重開機後的定位；已修正自動漫步在背景運行的問題（背景中一段走完時，原地等待下一條道路規劃完成，不再暫停），已實機測試成功。
 
@@ -163,9 +172,9 @@ Remote Pairing 檔若未包含裝置 UDID，GoFly 會透過 VPN 通道驗證這�
 #### 使用 idevice_pair 建立並匯入 Remote Pairing 配對檔
 
 1. 完全關閉 LiveContainer。保持 USB 連線，讓 iPhone 解鎖並停在主畫面。
-2. 在 **idevice_pair** 選取 iPhone，選擇 **Remote Pairing／RPPairing**，點 **Create** 並依提示完成配對。點 **Validate** 確認成功，再點 **Save to file…** 儲存並將檔案傳到 iPhone。
-3. 開啟 LiveContainer 的內建 SideStore，在配對提示中選取新檔，或從 **Settings → Pairing File Management → Remote Pairing File** 匯入。
-4. 若顯示 **Set as Preferred**，將 Remote Pairing 設為偏好協定。完全關閉 LiveContainer，再重新開啟。
+2. 在 **idevice_pair** 選取已連接的 iPhone，切到 **Remote Pairing／RPPairing**，按 **Create** 並完成 iPhone 上的提示。按 **Validate** 確認，再用 **Save to file…** 儲存 Remote Pairing 檔，傳到 iPhone 的「檔案」App。
+3. 在 LiveContainer 內開啟內建 SideStore，於配對提示選取這份檔案，或從 **Settings → Pairing File Management → Remote Pairing File** 匯入。若顯示 **Set as Preferred**，將 Remote Pairing 設為偏好，再關閉並重開 LiveContainer。
+4. 把同一份配對檔留在「檔案」App。GoFly 通過 VPN 檢查後，若顯示**匯入配對檔**，再選一次同一份檔案。兩次匯入分別供內建 SideStore 和 GoFly 使用。
 
 匯入只包含 Remote Pairing 的配對檔，可避免混合格式引發的辨識問題，例如 `The pairing file format is ambiguous`。[SideStore 配對回報 #1611](https://github.com/SideStore/SideStore/issues/1611)
 
@@ -201,6 +210,23 @@ SideStore 要透過 Clash Mi 的回環位址連到 iPhone，請手動指定，�
 
 開發者執行 `bash app/GoFly/scripts/package-ipa.sh` 產生未簽名 IPA 與 SHA-256（需要 Mac、安裝在 `/Applications/Xcode.app` 的 Xcode 與網路）。首次執行（或原生程式庫固定版本變更後）會自動取得固定版本的 idevice、下載經 SHA-256 校驗的 Rust 工具鏈，並在 `work/gofly-ios/` 建置原生程式庫；之後會重複使用。輸出一律放在 `work/dist/ipa/`；同版本的舊 IPA 與校驗檔會先移到 `work/dist/ipa/archive/<UTC 時間>/`，不會被覆蓋或刪除。腳本不更動 Mac 建置。
 
+## 每天晚上自動續簽獨立版 SideStore Nightly
+
+先開啟並登入獨立版 SideStore，依[讓 SideStore 走 Clash Mi](#讓-sidestore-走-clash-mi) 完成設定，並手動連線一次 Loopback 設定檔。在「捷徑」搜尋 **SideStore**，確認有 **Refresh All Apps** 動作。[SideStore 的 Refresh All Apps 動作](https://github.com/SideStore/SideStore/blob/develop/AltStore/Intents/App%20Intents/RefreshAllAppsIntent.swift)
+
+把下面的 prompt 交給協助設定捷徑的 AI，或依步驟手動建立。
+
+```text
+在 iPhone 建立名為「SideStore 自動續簽」的捷徑。
+1. 取得目前連線的 Wi-Fi 網路名稱（SSID）。若沒有名稱，就結束捷徑。
+2. 執行 Clash Mi 的「ON/OFF」動作，設為「ON」，然後等 5 秒。
+3. 執行 SideStore App 提供的「Refresh All Apps」動作。
+4. 刷新成功後加入「顯示通知（Show Notification）」，文字為「All apps have been refreshed」。
+5. 建立「特定時間」個人自動化，每天晚上 10 點執行「SideStore 自動續簽」，並選擇「立即執行」。
+```
+
+先手動執行一次捷徑並允許 iOS 提示的權限，再確認 iPhone 鎖定時的排程確實延長 SideStore 顯示的到期日。捷徑失敗時，可從 **SideStore → My Apps → Refresh All** 手動續簽。[Apple 捷徑自動化說明](https://support.apple.com/guide/shortcuts/add-automations-apdfbdbd7123/ios)
+
 ## 每天晚上自動刷新內建 SideStore
 
 ### 1. 先按照官方說明手動建立 Refresh All Apps 捷徑
@@ -221,11 +247,9 @@ SideStore 要透過 Clash Mi 的回環位址連到 iPhone，請手動指定，�
 1. 每天晚上10點
 2. 取得目前連線的 Wi‑Fi 網路名稱（SSID）。如果沒有取得名稱，就結束捷徑。
 3. 加入 Clash Mi 的「ON/OFF」動作，將選項設為「ON」，然後等待 5 秒。
-4. 執行「Refresh All Apps」動作，
-   讓 LiveContainer 內建的 SideStore 重新簽署並刷新 App。
+4. 執行 LiveContainer App 提供的「Refresh All Apps」動作。
+5. 刷新成功後加入「顯示通知（Show Notification）」，文字為「All apps have been refreshed」。
 ```
-
-Refresh All Apps 本身就會顯示通知，自動化不需要再加通知。
 
 建立好之後先手動執行一次，iOS 會跳出確認，詢問是否允許這個自動化捷徑執行其他捷徑（Refresh All Apps），請點允許，否則排程時無法呼叫。之後再在 iPhone 鎖定時測試排程執行。LiveContainer 有回報指出，若未開啟過內建 SideStore，刷新動作可能失敗。[LiveContainer issue #1572](https://github.com/LiveContainer/LiveContainer/issues/1572)
 
@@ -306,6 +330,17 @@ https://github.com/nevenhsu/GoFly-GPS 安裝 GoFly GPS（IPA）。
 ```
 
 給 AI 助理的完整操作說明在 [docs/AI-INSTALL.md](docs/AI-INSTALL.md)。
+
+**流程 3．獨立版 SideStore Nightly + Clash Mi**
+
+```text
+請用獨立版 SideStore (Nightly) 安裝最新 GitHub Release 的 GoFly GPS。
+1. 依 README 的獨立版 SideStore Nightly 段落操作，在 iloader 開啟 Manage Pairing File，按 SideStore 那一列的 Place。
+2. 依文件設定 Clash Mi 與 SideStore，再從 SideStore → My Apps → ＋ 加入已校驗的 GoFly IPA。
+3. 若 GoFly 在 VPN 檢查後要求配對檔，從 iloader 匯出，再到 GoFly 選取。
+4. 如果我選擇設定自動續簽，使用 SideStore → Refresh All Apps，成功後顯示通知「All apps have been refreshed」。
+Apple 帳號資料和驗證碼由我直接在裝置上輸入。
+```
 
 ## 疑難排解
 

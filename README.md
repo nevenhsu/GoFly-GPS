@@ -10,6 +10,14 @@ GoFly GPS is an iPhone app for choosing and moving a simulated GPS location on y
 
 **Development status (2026-11-02): GoFly GPS iOS app development is complete.** It supports installation through GoFly GPS for Mac or as an IPA through SideStore / AltStore. Known limitations and remaining verification are listed below.
 
+## Three ways to install GoFly GPS
+
+| Installation | Pairing | Signing renewal |
+| --- | --- | --- |
+| [GoFly GPS for Mac](#install-dmg) | The Mac app installs GoFly and delivers pairing over USB. | **Renew Signing** in the Mac app, or keep it open for automatic renewal. |
+| [SideStore Nightly + LiveContainer](#set-up-livecontainer-with-built-in-sidestore-nightly) | Use **idevice_pair** to create a Remote Pairing file for the built-in SideStore and for GoFly. | [**LiveContainer → Refresh All Apps**](#refresh-built-in-sidestore-every-evening) in Shortcuts. |
+| [Standalone SideStore Nightly](#install-with-standalone-sidestore-nightly) | **iloader** is the only pairing tool needed. In **Manage Pairing File**, click **Place** next to **SideStore**. Export from iloader if GoFly asks for its own copy. | [**SideStore → Refresh All Apps**](#refresh-standalone-sidestore-nightly-every-evening) in Shortcuts. |
+
 ## What the iPhone app does
 
 **Light**
@@ -72,7 +80,7 @@ For later use, tap **Open Clash Mi** in GoFly and connect with the same profile.
 
 ## What the Mac app does
 
-GoFly GPS for Mac is not a location tool. It builds the iPhone app with **your** Xcode signing Team, installs it on the iPhone you connect, hands over the pairing and device support the iPhone app needs, and confirms completion only after the iPhone reports back. Afterwards it can **renew signing** over USB or Wi-Fi, automatically when the signature is close to expiry while the Mac app is open. Existing app data is kept on renewal.
+GoFly GPS for Mac is not a location tool. It re-signs the verified IPA with **your** Xcode signing Team, installs it on the iPhone you connect, hands over the pairing and device support the iPhone app needs, and confirms completion only after the iPhone reports back. Afterwards it can **renew signing** over USB or Wi-Fi, automatically when the signature is close to expiry while the Mac app is open. Existing app data is kept on renewal.
 
 ## Requirements
 
@@ -107,17 +115,17 @@ Free Personal Team signing normally expires after about seven days; keep the Mac
 
 The app is ad-hoc signed, **not notarized**, so macOS will not open it by double-click; use the installer above. If you copy the app yourself, run `xattr -dr com.apple.quarantine /Applications/GoFly.app`.
 
-## Install the IPA with SideStore or AltStore
+## Install the IPA with SideStore Nightly
 
-If you'd rather not use the Mac app, [SideStore](https://sidestore.io) or [AltStore](https://altstore.io) can re-sign and install the IPA with your own Apple ID. Both use the same IPA; on first launch you import this iPhone's pairing file. You can also [run GoFly inside LiveContainer](#run-gofly-gps-inside-livecontainer).
+If you'd rather not use the Mac app, [SideStore](https://sidestore.io) or [AltStore](https://altstore.io) can re-sign and install the same IPA with your Apple ID. For a standalone SideStore installation, follow the steps below. You can also [run GoFly inside LiveContainer](#run-gofly-gps-inside-livecontainer).
 
 **Before you start**
 
 - iPhone on iOS 26 or later with **Developer Mode** on.
 - [Clash Mi](https://apps.apple.com/app/clash-mi/id6744321968) installed with the Loopback profile and allowed to add a VPN; stay on Wi‑Fi while using GoFly GPS.
-- A computer (and USB data cable) with [iloader](https://github.com/nab138/iloader/releases/latest) for installation and [idevice_pair](https://github.com/jkcoxson/idevice_pair/releases/latest) for pairing.
+- A computer with [iloader](https://github.com/nab138/iloader/releases/latest) and a USB data cable.
 
-**Install (SideStore `.ipa` flow)**
+### Install with standalone SideStore Nightly
 
 1. Download `GoFly-GPS-1.2.2.ipa` and `GoFly-GPS-1.2.2.ipa.sha256` from the [GoFly GPS 1.2.2 release](https://github.com/nevenhsu/GoFly-GPS/releases/tag/v1.2.2) (iOS build 1), and verify the checksum (must print `OK`):
 
@@ -126,9 +134,9 @@ If you'd rather not use the Mac app, [SideStore](https://sidestore.io) or [AltSt
    ```
 
    Transfer the verified `.ipa` to your iPhone (AirDrop, iCloud Drive, or the Files app).
-2. Set up [LiveContainer with built-in SideStore (Nightly)](#set-up-livecontainer-with-built-in-sidestore-nightly), or use the [standalone SideStore setup guide](https://docs.sidestore.io/docs/installation/install).
+2. In iloader, choose **SideStore (Nightly)** and follow the [SideStore setup guide](https://docs.sidestore.io/docs/installation/install). To place the SideStore pairing file, connect and unlock the iPhone, select it in iloader, open **Manage Pairing File**, and click **Place** next to **SideStore**.
 3. Set SideStore's **Device IP** to `10.7.0.1` as described in [Point SideStore at Clash Mi](#point-sidestore-at-clash-mi). With Wi‑Fi and **Clash Mi** connected, open SideStore → **My Apps → +**, choose `GoFly-GPS-1.2.2.ipa`, and wait for re-signing and installation to finish (trust the developer profile in iOS Settings if prompted).
-4. A free Apple ID signature lasts about 7 days. Keep Wi‑Fi and Clash Mi connected and refresh SideStore and GoFly GPS regularly; refreshing keeps your GoFly GPS data (do not uninstall).
+4. A free Apple ID signature lasts about 7 days. Keep Wi‑Fi and Clash Mi connected and refresh SideStore and GoFly GPS regularly, or [schedule automatic refresh](#refresh-standalone-sidestore-nightly-every-evening). Refreshing keeps your GoFly GPS data.
 
 If using **AltStore** instead: follow the [AltStore guide](https://faq.altstore.io/) to install AltServer on your computer and AltStore on your iPhone, then choose the verified `.ipa` under **My Apps → +** and keep it refreshed.
 
@@ -144,8 +152,9 @@ This IPA includes the LiveContainer Local Network fix. Full device validation fo
 
 ### First launch of GoFly GPS
 
-1. In idevice_pair, select this iPhone, choose **Remote Pairing**, and save the file. Transfer it to the iPhone, connect **Clash Mi**, then select the `.plist` or `.pairfile` in GoFly GPS under **Import pairing file**. Allow Local Network access if prompted and retry if the first check times out. You can use the same Remote Pairing export from the built-in SideStore setup below.
-2. Allow Location and Local Network, and connect Clash Mi. If GoFly GPS prompts to download device support (DDI), follow the on-screen prompt while online and you're ready.
+1. Follow the Location and Local Network prompts, connect **Clash Mi**, and complete the VPN check.
+2. When GoFly GPS asks for its pairing file, use **Manage Pairing File → Export (Not Recommended)** in iloader to save this iPhone's `pairingFile.plist`. Transfer it to the iPhone and select it under **Import pairing file** in GoFly GPS. **Place** next to SideStore puts the file into SideStore. GoFly GPS imports its own copy. In LiveContainer, use the Remote Pairing file prepared in the setup below.
+3. If GoFly GPS prompts to download device support (DDI), stay online and follow the on-screen instructions.
 
 GoFly verifies a Remote Pairing export without a device UDID through the VPN tunnel before saving it. The import flow is pending device validation in this release. The IPA does not need the Mac app; the Mac installer keeps its USB pairing flow. On 2026-11-02, import, teleport, background route movement, and positioning after an iPhone restart were verified on a device installed with SideStore; auto-wander in the background was fixed and device-tested (when a segment ends in the background it keeps running in place while the next road is planned, instead of pausing).
 
@@ -165,9 +174,9 @@ Download the latest [iloader](https://github.com/nab138/iloader/releases/latest)
 #### Create and import a Remote Pairing file with idevice_pair
 
 1. Force-close LiveContainer. Keep the iPhone connected over USB, unlocked, and on the Home Screen.
-2. In **idevice_pair**, select the iPhone and choose **Remote Pairing** (**RPPairing**). Click **Create** and follow the prompts. Click **Validate** to confirm it works, then **Save to file…** and transfer the file to the iPhone.
-3. Open the built-in SideStore from LiveContainer. Select the new file in the pairing prompt or import it under **Settings → Pairing File Management → Remote Pairing File**.
-4. If **Set as Preferred** appears, select it for Remote Pairing. Force-close and reopen LiveContainer.
+2. In **idevice_pair**, select the connected iPhone and choose **Remote Pairing** (**RPPairing**). Click **Create** and follow the prompts on the iPhone. Click **Validate**, then use **Save to file…** and transfer the file to the iPhone's Files app.
+3. In LiveContainer, open the built-in SideStore. Select the file at the pairing prompt or import it under **Settings → Pairing File Management → Remote Pairing File**. If **Set as Preferred** appears, select it for Remote Pairing, then quit and reopen LiveContainer.
+4. Keep the same file in Files. After GoFly passes the VPN check, select it again if GoFly displays **Import pairing file**. The two imports configure the built-in SideStore and GoFly respectively.
 
 Use a Remote Pairing-only file here to avoid format detection errors such as `The pairing file format is ambiguous`. [SideStore pairing report #1611](https://github.com/SideStore/SideStore/issues/1611)
 
@@ -201,6 +210,23 @@ Verified on a device with iOS 27.2.1 (2026-12): with only the Clash Mi Loopback 
 3. Quit built-in SideStore. In LiveContainer, go to **Settings → Import Certificate from SideStore** and confirm. The button changes to **Remove Certificate** when the import succeeds.
 4. Open **JIT-Less Mode Diagnose** to confirm the setup status. [Official post-install setup](https://livecontainer.github.io/docs/installation/lc_sidestore#setup-after-installing)
 
+## Refresh standalone SideStore Nightly every evening
+
+Open and sign in to the standalone SideStore first. Set up Clash Mi as described in [Point SideStore at Clash Mi](#point-sidestore-at-clash-mi), and connect the Loopback profile once. In Shortcuts, search for **SideStore** and check that it offers **Refresh All Apps**. [SideStore’s Refresh All Apps action](https://github.com/SideStore/SideStore/blob/develop/AltStore/Intents/App%20Intents/RefreshAllAppsIntent.swift)
+
+Give this prompt to an AI assistant helping you set up Shortcuts, or follow the steps manually:
+
+```text
+Create an iPhone shortcut named "SideStore Auto Re-sign".
+1. Get the connected Wi-Fi network name (SSID). If it is empty, stop.
+2. Run Clash Mi's "ON/OFF" action with "ON" selected, then wait 5 seconds.
+3. Run "Refresh All Apps" from the SideStore app.
+4. When refresh succeeds, add "Show Notification" with the text "All apps have been refreshed".
+5. Create a daily Time of Day personal automation at 10:00 PM that runs "SideStore Auto Re-sign". Choose Run Immediately.
+```
+
+Run the shortcut manually once and allow any iOS prompts. Then check that a scheduled run while the iPhone is locked extends the expiry shown in SideStore. If the shortcut fails, refresh manually from **SideStore → My Apps → Refresh All**. [Apple’s guide to Shortcuts automations](https://support.apple.com/guide/shortcuts/add-automations-apdfbdbd7123/ios)
+
 ## Refresh built-in SideStore every evening
 
 ### 1. Create the Refresh All Apps shortcut manually (official steps)
@@ -221,11 +247,9 @@ Create an automation shortcut named "LiveContainer Auto Re-sign".
 1. Every day at 10:00 PM.
 2. Get the name (SSID) of the connected Wi‑Fi network. If no name is returned, stop the shortcut.
 3. Add the Clash Mi “ON/OFF” action, set it to “ON”, then wait 5 seconds.
-4. Run the "Refresh All Apps" action
-   so LiveContainer's built-in SideStore re-signs and refreshes the apps.
+4. Run "Refresh All Apps" from the LiveContainer app in Shortcuts.
+5. When refresh succeeds, add "Show Notification" with the text "All apps have been refreshed".
 ```
-
-The Refresh All Apps action already shows its own notification, so the automation does not add one.
 
 After creating the automation, run it manually once. iOS asks you to confirm that the automation may run another shortcut (Refresh All Apps); allow it, or the scheduled run cannot call it. Then try a scheduled run with the iPhone locked. LiveContainer has a reported issue where the refresh action can fail if the built-in SideStore has not been opened. [LiveContainer issue #1572](https://github.com/LiveContainer/LiveContainer/issues/1572)
 
@@ -316,6 +340,17 @@ and Clash Mi from https://github.com/nevenhsu/GoFly-GPS.
 ```
 
 The full runbook for AI assistants is in [docs/AI-INSTALL.md](docs/AI-INSTALL.md).
+
+**Route 3. Standalone SideStore Nightly + Clash Mi**
+
+```text
+Help me install GoFly GPS from the latest GitHub Release using standalone SideStore (Nightly).
+1. Follow the standalone SideStore Nightly section in this README. In iloader, use Manage Pairing File → Place next to SideStore.
+2. Set up Clash Mi and SideStore as documented, then add the verified GoFly IPA from SideStore → My Apps → +.
+3. If GoFly asks for a pairing file after its VPN check, export it in iloader and select it in GoFly.
+4. If I choose scheduled renewal, use SideStore → Refresh All Apps and show the notification "All apps have been refreshed" after success.
+Let me enter my Apple Account credentials and verification codes directly on my device.
+```
 
 ## Troubleshooting
 
