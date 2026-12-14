@@ -26,7 +26,9 @@ enum FavoritePlacesArchive {
         let coordinate: Coordinate
         let title: String
         let address: String?
+        let isApproximate: Bool?
         let label: String?
+        let lastGoAt: Date?
     }
 
     static func decode(_ data: Data) throws -> [FavoritePlace] {
@@ -61,11 +63,12 @@ enum FavoritePlacesArchive {
                   record.label.map({ validText($0, maximum: FavoritePlacesLimits.labelCharacters) }) ?? true else {
                 throw FavoritePlacesFailure.corruptArchive
             }
-            let place = MapPlace(id: identity, title: record.title, coordinate: coordinate, address: record.address)
+            let place = MapPlace(id: identity, title: record.title, coordinate: coordinate,
+                                 address: record.address, isApproximate: record.isApproximate ?? false)
             guard let key = FavoritePlaceKey(place: place), keys.insert(key).inserted else {
                 throw FavoritePlacesFailure.corruptArchive
             }
-            return FavoritePlace(key: key, place: place, label: normalizedLabel(record.label))
+            return FavoritePlace(key: key, place: place, label: normalizedLabel(record.label), lastGoAt: record.lastGoAt)
         }
     }
 
@@ -84,7 +87,9 @@ enum FavoritePlacesArchive {
             }
             return Record(identity: identity,
                 coordinate: Coordinate(latitude: favorite.place.coordinate.latitude, longitude: favorite.place.coordinate.longitude),
-                title: favorite.place.title, address: favorite.place.address, label: favorite.label)
+                title: favorite.place.title, address: favorite.place.address,
+                isApproximate: favorite.place.isApproximate ? true : nil, label: favorite.label,
+                lastGoAt: favorite.lastGoAt)
         }
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.sortedKeys, .withoutEscapingSlashes]

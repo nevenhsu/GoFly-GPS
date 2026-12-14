@@ -1,7 +1,6 @@
 import XCTest
 
-/// R5: D1 / D2 / D3 panel spacing as implemented (2026-10-26; Figma 04 not yet synced): content starts
-/// below the 33 pt grabber row and the Start row ends 20 pt above the tab bar (393 × 852 reference).
+/// R5: D1 / D2 / D3 panel spacing and the D1.b hint below the Start button.
 final class GoFlyRoutePanelLayoutUITests: GoFlyRouteModeTestCase {
     private let grabberRow: CGFloat = 33
 
@@ -16,6 +15,7 @@ final class GoFlyRoutePanelLayoutUITests: GoFlyRouteModeTestCase {
             let add = element(app, "route.addNode")
             let star = element(app, "route.favorite.toggle")
             let start = element(app, "route.start")
+            let hint = app.staticTexts["route.start.destinationHint"]
             Thread.sleep(forTimeInterval: 0.6)
 
             XCTAssertEqual(header.frame.minY - sheet.frame.minY, grabberRow, accuracy: 1, "header right below the grabber row")
@@ -27,7 +27,9 @@ final class GoFlyRoutePanelLayoutUITests: GoFlyRouteModeTestCase {
             XCTAssertEqual(star.frame.minY - add.frame.maxY, 16, accuracy: 1, "Start row 16 pt below the action row")
             XCTAssertEqual(star.frame.height, 56, accuracy: 1)
             XCTAssertEqual(start.frame.height, 56, accuracy: 1)
-            XCTAssertEqual(bar.frame.minY - star.frame.maxY, 20, accuracy: 1, "20 pt between the Start row and the tab bar")
+            XCTAssertEqual(hint.label, "請先選擇目的地")
+            XCTAssertEqual(hint.frame.minY - start.frame.maxY, 6, accuracy: 1)
+            XCTAssertLessThan(hint.frame.maxY, bar.frame.minY)
             XCTAssertEqual(bar.frame.minY - sheet.frame.maxY, 0, accuracy: 1, "the sheet ends where the tab bar begins")
             evidence(app, task: "R5", name: "d1-initial-\(appearance)")
             app.terminate()

@@ -30,8 +30,16 @@ public struct FavoritePlace: Identifiable, Equatable, Sendable {
     public let key: FavoritePlaceKey
     public let place: MapPlace
     public let label: String?
+    let lastGoAt: Date?
     public var id: FavoritePlaceKey { key }
     public var displayTitle: String { label ?? place.title }
+
+    init(key: FavoritePlaceKey, place: MapPlace, label: String?, lastGoAt: Date? = nil) {
+        self.key = key
+        self.place = place
+        self.label = label
+        self.lastGoAt = lastGoAt
+    }
 }
 
 public enum FavoritePlacesFailure: String, Error, Equatable, Sendable {

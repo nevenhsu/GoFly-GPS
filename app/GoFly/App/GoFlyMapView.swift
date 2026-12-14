@@ -306,6 +306,7 @@ struct GoFlyMapView: View {
     @State private var snackbar: GoFlySnackbarMessage?
     @State private var searchPasteWarning: GoFlySearchPasteWarning?
     @State private var searchPasteConfirmationTask: Task<Void, Never>?
+    @State private var explicitGoIntentID: UUID?
     @State private var bottomBarHeight: CGFloat = 83
     @State private var candidateHeight: CGFloat = 96
     @ScaledMetric(relativeTo: .body) private var goWidth: CGFloat = 68
@@ -875,6 +876,12 @@ struct GoFlyMapView: View {
     private func observeMapPresentation<Content: View>(_ content: Content) -> some View {
         content
             .task(id: route.completion?.executionID) { await dismissRouteCompletionWhenReady() }
+            .onReceive(service.teleportAcknowledgements) { acknowledgement in
+                let intent = acknowledgement.intent
+                guard explicitGoIntentID == intent.id else { return }
+                explicitGoIntentID = nil
+                favorites.recordGo(to: intent.candidate.place)
+            }
             // The range stays where the first known position was until a teleport moves it;
             // joystick movement and a running wander never drag the circle along.
             .onChange(of: service.currentJoystickOrigin, initial: true) { _, origin in
@@ -950,7 +957,7 @@ struct GoFlyMapView: View {
                     roleTitle: goFlyLocalizedFormat(goFlyString("route.picker.selecting"), goFlyRouteRoleTitle(picker.role)),
                     onBack: { route.cancelPicker(id: picker.id) },
                     onFavorites: { searchFavorites = true },
-                    recentPlaces: recentPlaces,
+                    searchHistory: searchHistory,
                     onClearRecentPlaces: clearRecentPlaces,
                     onSelect: { place in
                         recordRecentPlace(place)
@@ -968,7 +975,7 @@ struct GoFlyMapView: View {
                     placeholderOverride: "",
                     onBack: { showingSearch = false; wanderSearchAction = nil },
                     onFavorites: { searchFavorites = true },
-                    recentPlaces: recentPlaces,
+                    searchHistory: searchHistory,
                     fixtureCoordinateResult: uiTestFixtureFrame == "B4" ? GoFlyUITestOverrides.searchCoordinateResult : nil,
                     fixtureNearbyResults: uiTestFixtureFrame == "B4" ? GoFlyUITestOverrides.searchNearbyResults : nil,
                     onClearRecentPlaces: clearRecentPlaces,
@@ -978,13 +985,15 @@ struct GoFlyMapView: View {
         .background(GoFlyStyle.canvas.ignoresSafeArea())
         .toolbar(.hidden, for: .navigationBar)
         .navigationDestination(isPresented: $searchFavorites) {
-            GoFlyFavoritesView(candidate: activeSearch.candidate?.place,
+            GoFlyFavoritesView(candidate: (route.picker?.candidates ?? activeSearch).candidate?.place,
                 onSelect: { place in
-                    activeSearch.select(place)
                     searchFavorites = false
                     if let picker = route.picker {
-                        _ = route.confirmPicker(id: picker.id)
-                    } else { selectSearchPlace(place) }
+                        picker.candidates.select(place)
+                        if route.confirmPicker(id: picker.id) { recordRecentPlace(place) }
+                    } else {
+                        selectSearchPlace(place)
+                    }
                 }, onSearch: { searchFavorites = false }, onDismiss: { searchFavorites = false })
             .goFlyPushedFullScreen()
         }
@@ -1614,6 +1623,9 @@ struct GoFlyMapView: View {
     private func performGo(_ candidate: TeleportCandidate) {
         dismissKeyboard()
         joystickOrigin.go(to: candidate)
+        if case .preparing(let intent) = service.pointState, intent.candidate.id == candidate.id {
+            explicitGoIntentID = intent.id
+        }
     }
 
     private func confirmWanderDestination(_ place: MapPlace) {
@@ -1719,7 +1731,8 @@ struct GoFlyMapView: View {
         guard let coordinate = service.positionMarker?.coordinate else { return nil }
         if let favorite = currentPositionFavorite {
             return MapPlace(id: .coordinate(coordinate), title: favorite.place.title,
-                            coordinate: coordinate, address: favorite.place.address)
+                            coordinate: coordinate, address: favorite.place.address,
+                            isApproximate: favorite.place.isApproximate)
         }
         return recentPlaces.first(where: { $0.coordinate == coordinate })
             ?? MapPlace(id: .coordinate(coordinate), title: coordinate.displayText, coordinate: coordinate)
@@ -1740,7 +1753,8 @@ struct GoFlyMapView: View {
     }
 
     private var expandedTeleportContent: some View {
-        VStack(alignment: .leading, spacing: 0) {
+        let recentFavorites = Array(favorites.favoritesByRecentGo.prefix(2))
+        return VStack(alignment: .leading, spacing: 0) {
             collapsedPositionSummary
                 .padding(.bottom, 12)
             Rectangle()
@@ -1751,13 +1765,11 @@ struct GoFlyMapView: View {
             }
             .padding(.top, 12)
             .padding(.bottom, 4)
-            // Figma B2 shows the first two favorites in their persisted order.
             VStack(spacing: 0) {
-                ForEach(visibleTeleportFavorites.indices, id: \.self) { index in
-                    let favorite = visibleTeleportFavorites[index]
+                ForEach(recentFavorites) { favorite in
                     teleportPlaceRow(favorite.place, title: favorite.displayTitle,
                                      identifier: "favorites.place.\(favorite.place.coordinate.displayText)",
-                                     showsSeparator: index < visibleTeleportFavorites.count - 1)
+                                     showsSeparator: favorite.id != recentFavorites.last?.id)
                 }
             }
         }
@@ -1781,10 +1793,6 @@ struct GoFlyMapView: View {
                     .accessibilityIdentifier("favorites.open")
             }
         }
-    }
-
-    private var visibleTeleportFavorites: [FavoritePlace] {
-        Array(favorites.favorites.prefix(2))
     }
 
     /// The star opens the label editor (C2); the rest of the row selects the place.
@@ -2110,7 +2118,11 @@ struct GoFlyMapView: View {
         let query = pastedText.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !query.isEmpty else { return }
 
-        search.updateQuery(query)
+        if query == search.query, search.searchFailed {
+            search.retrySearch()
+        } else {
+            search.updateQuery(query)
+        }
         switch search.queryKind {
         case .invalidCoordinate:
             presentSearchPasteWarning("search.pasteInvalidCoordinate")
@@ -2135,10 +2147,12 @@ struct GoFlyMapView: View {
                 guard isCurrentPastedSearch(query), search.queryKind == .name else { return }
                 if let place = search.results.first {
                     selectSearchPlace(place)
-                } else if search.searchFailed {
-                    presentSearchPasteWarning("search.pasteSearchFailed")
                 } else {
-                    presentSearchPasteWarning("search.pastePlaceNotFound")
+                    switch search.searchFailure {
+                    case .noInternetConnection: presentSearchPasteWarning("search.pasteOffline")
+                    case .other: presentSearchPasteWarning("search.pasteSearchFailed")
+                    case nil: presentSearchPasteWarning("search.pastePlaceNotFound")
+                    }
                 }
                 searchPasteConfirmationTask = nil
             }

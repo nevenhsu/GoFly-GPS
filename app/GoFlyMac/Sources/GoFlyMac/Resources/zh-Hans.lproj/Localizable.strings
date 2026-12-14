@@ -300,7 +300,7 @@
 "setup.renew.warning.auto.detail" = "也不要让 Mac 睡眠或关闭 GoFly；中断后需要从头重新签名。";
 "setup.progress.pairing.verify" = "核对现有配对";
 "setup.activation.title" = "在 iPhone 上完成设置";
-"setup.activation.subtitle" = "GoFly 已安装到 iPhone。完成以下步骤后，Mac 会确认 GoFly 已可使用。";
+"setup.activation.subtitle" = "请在 iPhone 完成以下设置，Mac 收到 GoFly 回报后会自动完成。";
 "setup.complete.title" = "GoFly 可以使用了";
 "setup.complete.subtitle" = "安装、配对和设备支持都已确认。";
 "setup.incomplete.title" = "安装未完成";
@@ -327,8 +327,10 @@
 "setup.activation.vpn.title" = "安装 Clash Mi";
 "setup.activation.vpn.detail" = "从 App Store 安装 Clash Mi，导入 Loopback 配置（可用下方按钮在 iPhone 上打开）。在 Clash Mi 选择 GoFly Loopback、打开连接并允许添加 VPN，再到“应用设置”打开“始终保持连接”，之后 VPN 断开会自动重连。";
 "setup.activation.open.title" = "打开 GoFly";
-"setup.activation.open.detail" = "看到 GoFly 首页后，Mac 会自动完成";
-"setup.activation.waiting" = "等待 iPhone 打开 GoFly";
+"setup.activation.open.detail" = "在 GoFly 检查通道是否可用。";
+"setup.activation.installed" = "已安装到 iPhone";
+"setup.activation.waiting" = "等待 GoFly 回报";
+"setup.activation.waiting.hint" = "已完成上方步骤？请保持 iPhone 解锁，并打开 GoFly。";
 "setup.activation.phone.title" = "不受信任的开发者";
 "setup.activation.phone.detail" = "你的设备管理设置不允许使用此开发者的 App。";
 "setup.activation.phone.cancel" = "取消";

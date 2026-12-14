@@ -11,7 +11,7 @@ func goFlyRouteNodeTitle(_ value: RouteNodeValue, role: RouteNodeRole) -> String
     case .empty:
         switch role {
         case .start: goFlyString("route.chooseOrigin")
-        case .destination: goFlyString("route.chooseDestination")
+        case .destination: goFlyString("route.destination.notSet")
         case .waypoint(let number): goFlyLocalizedFormat(goFlyString("route.chooseWaypoint"), number)
         }
     }

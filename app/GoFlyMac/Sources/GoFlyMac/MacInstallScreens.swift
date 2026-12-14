@@ -22,7 +22,7 @@ struct MacInstallScreen: View {
                     .padding(.horizontal, 48).padding(.top, 20).padding(.bottom, 32)
                 }
                 .scrollBounceBehavior(.basedOnSize)
-                footer
+                if screenState != .activation { footer }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(GoFlyStyle.canvas)
@@ -65,7 +65,7 @@ struct MacInstallScreen: View {
     private var screenState: ScreenState {
         if setup.snapshot?.isComplete == true { return .complete }
         if setup.isBusy {
-            if setup.progressStage == .handoff && setup.mode == .install { return .activation }
+            if setup.isAwaitingActivation { return .activation }
             if setup.progressStage == nil && setup.snapshot == nil { return .preflight }
             return .installing
         }
@@ -251,22 +251,59 @@ struct MacInstallScreen: View {
     }
 
     private var activationContent: some View {
-        HStack(alignment: .top, spacing: 132) {
+        HStack(alignment: .top, spacing: 0) {
             VStack(alignment: .leading, spacing: 20) {
                 iPhoneSetupSteps
-                HStack(spacing: 12) {
-                    ProgressView().controlSize(.small)
-                    Text(installText("setup.activation.waiting"))
-                        .font(GoFlyStyle.font(13, bold: true))
-                    Spacer(minLength: 0)
-                }
-                .padding(.horizontal, 20).frame(width: 420, height: 50)
-                .background(GoFlyStyle.surface, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                activationStatus
             }
             .frame(width: 420)
+            Spacer(minLength: 24).frame(maxWidth: 132)
             ActivationPhonePreview
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var activationStatus: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: GoFlyStyle.Spacing.md) {
+                Image(systemName: GoFlyMacSymbols.completed)
+                    .font(.system(size: 20)).foregroundStyle(GoFlyStyle.success)
+                    .frame(width: 20, height: 20).accessibilityHidden(true)
+                Text(installText("setup.activation.installed"))
+                    .font(GoFlyStyle.Typography.bodyEmphasis)
+            }
+            .frame(minHeight: 48)
+            InstallRule()
+            HStack(alignment: .top, spacing: GoFlyStyle.Spacing.md) {
+                Group {
+                    if setup.isRecheckingActivation {
+                        ProgressView().controlSize(.small)
+                    } else {
+                        Image(systemName: "ellipsis.circle.fill")
+                            .font(.system(size: 20)).foregroundStyle(GoFlyStyle.muted)
+                    }
+                }
+                .frame(width: 20, height: 20).accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: GoFlyStyle.Spacing.sm) {
+                    Text(installText("setup.activation.waiting"))
+                        .font(GoFlyStyle.Typography.bodyEmphasis)
+                    Text(installText("setup.activation.waiting.hint"))
+                        .font(GoFlyStyle.Typography.footnote).foregroundStyle(GoFlyStyle.muted)
+                        .fixedSize(horizontal: false, vertical: true)
+                    InstallActionButton(title: "setup.preflight.retry",
+                                        enabled: !setup.isRecheckingActivation && !setup.cancellationRequested) {
+                        setup.recheckActivation()
+                    }
+                    .accessibilityIdentifier("install-activation-recheck")
+                }
+            }
+            .padding(.top, GoFlyStyle.Spacing.md)
+            .padding(.bottom, GoFlyStyle.Spacing.lg)
+        }
+        .padding(.horizontal, GoFlyStyle.Spacing.xl)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(GoFlyStyle.surface,
+                    in: RoundedRectangle(cornerRadius: GoFlyStyle.Radius.inset, style: .continuous))
     }
 
     /// iPhone steps before Mac can read the activation receipt. Trusting the
@@ -452,7 +489,7 @@ struct MacInstallScreen: View {
             case .installing:
                 InstallActionButton(title: "setup.cancel", enabled: !setup.cancellationRequested) { setup.cancel() }
             case .activation:
-                InstallActionButton(title: "device.rescan", enabled: false) {}
+                EmptyView()
             case .complete:
                 InstallActionButton(title: "setup.complete.action", primary: true) { model.completeFirstInstall() }
             case .incomplete:

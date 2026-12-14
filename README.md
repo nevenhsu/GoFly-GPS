@@ -6,7 +6,7 @@
 
 GoFly GPS is an iPhone app for choosing and moving a simulated GPS location on your own device. **GoFly GPS for Mac** installs the iPhone app over USB with your own Apple Account in Xcode and renews its signing so you can keep using it.
 
-[**Download the latest GoFly GPS for Mac (DMG)**](https://github.com/nevenhsu/GoFly-GPS/releases/tag/v1.2.1)
+[**Download the latest GoFly GPS for Mac (DMG)**](https://github.com/nevenhsu/GoFly-GPS/releases/tag/v1.2.2)
 
 **Development status (2026-11-02): GoFly GPS iOS app development is complete.** It supports installation through GoFly GPS for Mac or as an IPA through SideStore / AltStore. Known limitations and remaining verification are listed below.
 
@@ -89,11 +89,11 @@ Free Personal Team signing normally expires after about seven days; keep the Mac
 
 ## Install (DMG)
 
-1. Download `GoFly-GPS-<version>-arm64.dmg` and `GoFly-GPS-<version>-arm64.dmg.sha256` from the [latest Mac release](https://github.com/nevenhsu/GoFly-GPS/releases/tag/v1.2.1) into the same folder.
+1. Download `GoFly-GPS-1.2.2-arm64.dmg` and `GoFly-GPS-1.2.2-arm64.dmg.sha256` from the [latest Mac release](https://github.com/nevenhsu/GoFly-GPS/releases/tag/v1.2.2) into the same folder.
 2. Verify the download. The result must be `OK`:
 
    ```sh
-   shasum -a 256 -c GoFly-GPS-1.2.1-arm64.dmg.sha256
+   shasum -a 256 -c GoFly-GPS-1.2.2-arm64.dmg.sha256
    ```
 3. Open the DMG, then **run the installer from Terminal** (double-clicking `install.sh` is blocked by macOS):
 
@@ -119,15 +119,15 @@ If you'd rather not use the Mac app, [SideStore](https://sidestore.io) or [AltSt
 
 **Install (SideStore `.ipa` flow)**
 
-1. Download `GoFly-GPS-1.2.1.ipa` and `GoFly-GPS-1.2.1.ipa.sha256` from the [GoFly GPS 1.2.1 release](https://github.com/nevenhsu/GoFly-GPS/releases/tag/v1.2.1) (iOS build 1), and verify the checksum (must print `OK`):
+1. Download `GoFly-GPS-1.2.2.ipa` and `GoFly-GPS-1.2.2.ipa.sha256` from the [GoFly GPS 1.2.2 release](https://github.com/nevenhsu/GoFly-GPS/releases/tag/v1.2.2) (iOS build 1), and verify the checksum (must print `OK`):
 
    ```sh
-   shasum -a 256 -c GoFly-GPS-1.2.1.ipa.sha256
+   shasum -a 256 -c GoFly-GPS-1.2.2.ipa.sha256
    ```
 
    Transfer the verified `.ipa` to your iPhone (AirDrop, iCloud Drive, or the Files app).
 2. Set up [LiveContainer with built-in SideStore (Nightly)](#set-up-livecontainer-with-built-in-sidestore-nightly), or use the [standalone SideStore setup guide](https://docs.sidestore.io/docs/installation/install).
-3. Set SideStore's **Device IP** to `10.7.0.1` as described in [Point SideStore at Clash Mi](#point-sidestore-at-clash-mi). With Wi‑Fi and **Clash Mi** connected, open SideStore → **My Apps → +**, choose `GoFly-GPS-1.2.1.ipa`, and wait for re-signing and installation to finish (trust the developer profile in iOS Settings if prompted).
+3. Set SideStore's **Device IP** to `10.7.0.1` as described in [Point SideStore at Clash Mi](#point-sidestore-at-clash-mi). With Wi‑Fi and **Clash Mi** connected, open SideStore → **My Apps → +**, choose `GoFly-GPS-1.2.2.ipa`, and wait for re-signing and installation to finish (trust the developer profile in iOS Settings if prompted).
 4. A free Apple ID signature lasts about 7 days. Keep Wi‑Fi and Clash Mi connected and refresh SideStore and GoFly GPS regularly; refreshing keeps your GoFly GPS data (do not uninstall).
 
 If using **AltStore** instead: follow the [AltStore guide](https://faq.altstore.io/) to install AltServer on your computer and AltStore on your iPhone, then choose the verified `.ipa` under **My Apps → +** and keep it refreshed.

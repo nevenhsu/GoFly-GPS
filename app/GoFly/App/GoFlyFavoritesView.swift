@@ -15,7 +15,7 @@ struct GoFlyFavoritesView: View {
 
     private var visible: [FavoritePlace] {
         let text = query.trimmingCharacters(in: .whitespacesAndNewlines)
-        return favorites.favorites.filter {
+        return favorites.favoritesByRecentGo.filter {
             text.isEmpty || [$0.displayTitle, $0.place.title, $0.place.address ?? "", $0.place.coordinate.displayText]
                 .contains { $0.localizedStandardContains(text) }
         }
@@ -184,8 +184,9 @@ struct GoFlyFavoritesView: View {
             } label: {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(favorite.displayTitle).goFlyFont(GoFlyFont.body)
-                    if let subtitle = favoriteSubtitle(favorite) {
-                        Text(subtitle)
+                    let subtitle = favoriteSubtitle(favorite)
+                    if favorite.place.isApproximate || subtitle != nil {
+                        GoFlyPlaceAddress.text(for: favorite.place, fallback: "", addressOverride: subtitle ?? "")
                             .goFlyFont(GoFlyFont.footnote).foregroundStyle(GoFlyTextColor.secondary)
                     }
                 }

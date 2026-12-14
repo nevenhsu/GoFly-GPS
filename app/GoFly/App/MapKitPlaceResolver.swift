@@ -24,6 +24,30 @@ final class MapKitPlaceResolver: PlaceResolving {
     }
 
     func resolve(at coordinate: GeoCoordinate) async throws -> MapPlace? {
+        guard let item = try await mapItem(at: coordinate) else { return nil }
+        let address = item.address?.fullAddress.trimmingCharacters(in: .whitespacesAndNewlines)
+        let title = item.goFlyPlaceTitle(fallbackCoordinate: coordinate)
+        return MapPlace(id: .coordinate(coordinate), title: title, coordinate: coordinate, address: address)
+    }
+
+    func resolveRecentPlace(at coordinate: GeoCoordinate) async throws -> GoFlyRecentPlaces.ResolvedPlace? {
+        let item: MKMapItem
+        do {
+            guard let resolved = try await mapItem(at: coordinate) else { return nil }
+            item = resolved
+        } catch let error as MKError where error.code == .placemarkNotFound {
+            return nil
+        }
+        let title = item.goFlyPlaceTitle(fallbackCoordinate: coordinate)
+        let area = [item.addressRepresentations?.cityWithContext(.short),
+                    item.addressRepresentations?.regionName, item.address?.shortAddress]
+            .compactMap { GoFlyRecentPlaces.readableText($0) }
+            .first { $0 != title }
+        guard let name = GoFlyRecentPlaces.readableText(title) ?? area else { return nil }
+        return .init(title: name, area: area == name ? nil : area, localeIdentifier: nil)
+    }
+
+    private func mapItem(at coordinate: GeoCoordinate) async throws -> MKMapItem? {
         try Task.checkCancellation()
         guard let request = makeRequest(at: coordinate) else { return nil }
         let operation = ReversePlaceOperation(request: request)
@@ -31,10 +55,7 @@ final class MapKitPlaceResolver: PlaceResolving {
             try Task.checkCancellation()
             let items = try await operation.items()
             try Task.checkCancellation()
-            guard let item = items.first else { return nil }
-            let address = item.address?.fullAddress.trimmingCharacters(in: .whitespacesAndNewlines)
-            let title = item.goFlyPlaceTitle(fallbackCoordinate: coordinate)
-            return MapPlace(id: .coordinate(coordinate), title: title, coordinate: coordinate, address: address)
+            return items.first
         } onCancel: {
             Task { @MainActor in operation.cancel() }
         }

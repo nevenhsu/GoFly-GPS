@@ -12,6 +12,25 @@ final class MapKitPlaceSearch: PlaceSearching {
     /// a plain address geocode, which handles street addresses MKLocalSearch misses. If MapKit
     /// still has no such address (often a rural house number), fall back to an approximate area.
     func search(query: String) async throws -> [MapPlace] {
+        try requireNetworkPath()
+        do {
+            let places = try await searchPlaces(query)
+            if places.isEmpty { try requireNetworkPath() }
+            return places
+        } catch {
+            try Task.checkCancellation()
+            try requireNetworkPath()
+            throw error
+        }
+    }
+
+    private func requireNetworkPath() throws {
+        if GoFlyPathMonitor.shared.observedStatus == .unsatisfied {
+            throw PlaceSearchFailure.noInternetConnection
+        }
+    }
+
+    private func searchPlaces(_ query: String) async throws -> [MapPlace] {
         let places = try await localSearch(query)
         if !places.isEmpty { return places }
         let stripped = AddressQuery.withoutPostalCode(query)

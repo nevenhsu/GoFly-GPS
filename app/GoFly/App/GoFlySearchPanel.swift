@@ -18,7 +18,7 @@ struct GoFlySearchPanel: View {
     var roleTitle: String?
     var onBack: (() -> Void)?
     var onFavorites: () -> Void = {}
-    var recentPlaces: [MapPlace] = []
+    @ObservedObject var searchHistory: GoFlyRecentPlaces
     var fixtureCoordinateResult: MapPlace? = nil
     var fixtureNearbyResults: [MapPlace]? = nil
     var onClearRecentPlaces: (() -> Void)?
@@ -26,6 +26,7 @@ struct GoFlySearchPanel: View {
     var onUseCurrentLocation: (() -> Void)?
     var onClearPlace: (() -> Void)?
     @EnvironmentObject private var favorites: FavoritePlacesStore
+    @Environment(\.locale) private var locale
     @State private var focused = false
 
     var body: some View {
@@ -152,21 +153,61 @@ struct GoFlySearchPanel: View {
                       action: onUseCurrentLocation)
                 .padding(.bottom, 16)
         }
-        if !recentPlaces.isEmpty {
+        if !searchHistory.selections.isEmpty {
             sectionHeader("search.recent",
                           actionTitle: goFlyString("search.clearHistory"),
                           actionIdentifier: "search.clearHistory",
                           action: onClearRecentPlaces)
-            VStack(spacing: 0) {
-                ForEach(Array(recentPlaces.enumerated()), id: \.element.id) { index, place in
-                    recentRow(place, title: place.title,
-                              showsSeparator: index < recentPlaces.count - 1)
-                }
+            TimelineView(.everyMinute) { context in
+                recentSections(now: context.date)
             }
-            .background(GoFlyStyle.cardSurface, in: RoundedRectangle(cornerRadius: GoFlyStyle.Radius.small, style: .continuous))
-            .padding(.horizontal, 16)
+            .task(id: locale.identifier) {
+                let lookupCoordinates = searchHistory.selections.compactMap { entry in
+                    recentName(entry) == nil ? entry.place.coordinate : nil
+                }
+                await searchHistory.enrich(lookupCoordinates, locale: locale.identifier)
+            }
         }
         // An empty query has not searched anything, so it never reports "no results" (B3).
+    }
+
+    private func recentSections(now: Date) -> some View {
+        let calendar = Calendar.autoupdatingCurrent
+        let groups = Dictionary(grouping: searchHistory.selections) {
+            $0.selectedAt.map { calendar.startOfDay(for: $0) }
+        }
+        let days: [Date?] = groups.keys.compactMap { $0 }.sorted(by: >).map(Optional.some)
+        let orderedDays = days + (groups[nil] == nil ? [] : [nil])
+
+        return VStack(alignment: .leading, spacing: 12) {
+            ForEach(orderedDays, id: \.self) { day in
+                let selections = groups[day] ?? []
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(recentDateLabel(day, relativeTo: now, calendar: calendar))
+                        .goFlyFont(GoFlyFont.footnote)
+                        .foregroundStyle(GoFlyTextColor.secondary)
+                        .accessibilityAddTraits(.isHeader)
+                    VStack(spacing: 0) {
+                        ForEach(selections, id: \.place.coordinate) { selection in
+                            recentRow(selection,
+                                      showsSeparator: selection.place.coordinate != selections.last?.place.coordinate)
+                        }
+                    }
+                    .background(GoFlyStyle.cardSurface, in: RoundedRectangle(cornerRadius: GoFlyStyle.Radius.small, style: .continuous))
+                }
+            }
+        }
+        .padding(.horizontal, 16)
+    }
+
+    private func recentDateLabel(_ day: Date?, relativeTo now: Date, calendar: Calendar) -> String {
+        guard let day else { return goFlyString("search.recent.earlier") }
+        if calendar.isDate(day, inSameDayAs: now) { return goFlyString("search.recent.today") }
+        if let yesterday = calendar.date(byAdding: .day, value: -1, to: now),
+           calendar.isDate(day, inSameDayAs: yesterday) {
+            return goFlyString("search.recent.yesterday")
+        }
+        return day.formatted(.dateTime.year().month().day().locale(locale))
     }
 
     @ViewBuilder
@@ -197,7 +238,7 @@ struct GoFlySearchPanel: View {
         let places = fixtureNearbyResults ?? (search.queryKind == .coordinate ? [] : search.results.filter { place in
             !displayedFavorites.contains { $0.place.coordinate == place.coordinate }
         })
-        if search.isSearching {
+        if search.isSearching, search.searchFailure == nil {
             searchingIndicator(topPadding: hasSectionAboveSearching ? 16 : 0,
                                bottomPadding: places.isEmpty ? 16 : 0)
         }
@@ -213,13 +254,76 @@ struct GoFlySearchPanel: View {
             .accessibilityElement(children: .contain)
             .accessibilityIdentifier("search.nearby.card")
         }
-        if places.isEmpty, displayedFavorites.isEmpty, search.queryKind != .coordinate,
-           !search.isSearching, search.inputError == nil {
-            GoFlyEmptyState(symbol: GoFlySymbols.search,
-                            message: goFlyString(search.searchFailed ? "search.failed" : "search.noResults"))
-                .padding(.top, 12)
-                .accessibilityIdentifier("search.emptyResults")
+        if places.isEmpty, search.queryKind == .name {
+            if let failure = search.searchFailure {
+                searchStatusCard(failure)
+                    .padding(.top, hasSectionAboveSearching ? 16 : 0)
+            } else if !search.isSearching, displayedFavorites.isEmpty {
+                searchStatusCard(nil)
+            }
         }
+    }
+
+    private func searchStatusCard(_ failure: PlaceSearchFailure?) -> some View {
+        let title: String
+        let detail: String
+        switch failure {
+        case .noInternetConnection:
+            title = "search.offline"
+            detail = "search.offline.detail"
+        case .other:
+            title = "search.failed"
+            detail = "search.failed.detail"
+        case nil:
+            title = "search.noResults"
+            detail = "search.noResults.detail"
+        }
+
+        return VStack(spacing: 8) {
+            Group {
+                if failure == nil {
+                    GoFlyIcon(GoFlySymbols.search)
+                        .goFlyIconSize(size: 17)
+                        .foregroundStyle(GoFlyTextColor.secondary)
+                } else {
+                    Image(systemName: "exclamationmark")
+                        .goFlyFont(GoFlyFont.bodyEmphasis)
+                        .foregroundStyle(GoFlyThemeColor.iconDanger)
+                }
+            }
+            .frame(width: 36, height: 36)
+            .background(failure == nil ? GoFlyStyle.secondarySurface : GoFlyThemeColor.surfaceStatusDanger, in: Circle())
+            .accessibilityHidden(true)
+
+            VStack(spacing: 4) {
+                Text(goFlyString(title))
+                    .goFlyFont(GoFlyFont.headline)
+                    .foregroundStyle(GoFlyTextColor.primary)
+                    .accessibilityAddTraits(.isHeader)
+                Text(goFlyString(detail))
+                    .goFlyFont(GoFlyFont.footnote)
+                    .foregroundStyle(GoFlyTextColor.secondary)
+            }
+            .multilineTextAlignment(.center)
+            .fixedSize(horizontal: false, vertical: true)
+
+            if failure != nil {
+                Button(action: search.retrySearch) {
+                    Text(goFlyString(search.isSearching ? "search.searching" : "operation.retry"))
+                        .frame(minWidth: 82, minHeight: 44)
+                }
+                .buttonStyle(GoFlyButtonStyle(variant: .primary, size: .small, expandsToFill: false))
+                .disabled(search.isSearching)
+                .accessibilityIdentifier("search.retry")
+            }
+        }
+        .padding(.vertical, 14)
+        .padding(.horizontal, 12)
+        .frame(maxWidth: .infinity)
+        .background(GoFlyStyle.cardSurface, in: RoundedRectangle(cornerRadius: GoFlyStyle.Radius.small, style: .continuous))
+        .padding(.horizontal, 16)
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier(failure == nil ? "search.emptyResults" : "search.error")
     }
 
     private func searchingIndicator(topPadding: CGFloat, bottomPadding: CGFloat) -> some View {
@@ -349,8 +453,36 @@ struct GoFlySearchPanel: View {
         }
     }
 
-    private func recentRow(_ place: MapPlace, title: String?, showsSeparator: Bool) -> some View {
-        GoFlyListRow(minimumHeight: 52, separatorLeadingInset: showsSeparator ? 60 : nil) {
+    private func recentFavorite(for place: MapPlace) -> FavoritePlace? {
+        let exact = favorites.favorite(for: place)
+        if GoFlyRecentPlaces.readableText(exact?.displayTitle) != nil { return exact }
+        return favorites.favoritesByRecentGo.first {
+            $0.place.coordinate == place.coordinate && GoFlyRecentPlaces.readableText($0.displayTitle) != nil
+        } ?? exact
+    }
+
+    private func recentName(_ selection: GoFlyRecentPlaces.Selection, favorite: FavoritePlace? = nil) -> String? {
+        let favorite = favorite ?? recentFavorite(for: selection.place)
+        return GoFlyRecentPlaces.readableText(favorite?.label)
+            ?? GoFlyRecentPlaces.readableName(for: selection.place)
+            ?? favorite.flatMap { GoFlyRecentPlaces.readableName(for: $0.place) }
+            ?? GoFlyRecentPlaces.readableText(selection.resolvedPlace(for: locale.identifier)?.title)
+    }
+
+    private func recentRow(_ selection: GoFlyRecentPlaces.Selection, showsSeparator: Bool) -> some View {
+        let place = selection.place
+        let favorite = recentFavorite(for: place)
+        let name = recentName(selection, favorite: favorite)
+        let subtitle = name.map { title in
+            [selection.resolvedPlace(for: locale.identifier)?.area, place.address, favorite?.place.address]
+                .compactMap { GoFlyRecentPlaces.readableText($0) }
+                .first { $0.localizedCaseInsensitiveCompare(title) != .orderedSame }
+                ?? place.coordinate.displayText
+        }
+        let address = place.isApproximate ? place.address ?? subtitle : subtitle
+        let showsSubtitle = place.isApproximate || address != nil
+        let height: CGFloat = showsSubtitle ? 64 : 52
+        return GoFlyListRow(minimumHeight: height, separatorLeadingInset: showsSeparator ? 60 : nil) {
             Button {
                 select(place)
             } label: {
@@ -360,14 +492,23 @@ struct GoFlySearchPanel: View {
                         .foregroundStyle(GoFlyTextColor.primary)
                         .frame(width: 20, height: 20)
                         .accessibilityHidden(true)
-                    Text(title?.isEmpty == false ? title! : place.title)
-                        .goFlyFont(GoFlyFont.body)
-                        .lineLimit(1)
-                        .frame(maxWidth: .infinity, alignment: .leading)
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(name ?? place.coordinate.displayText)
+                            .goFlyFont(GoFlyFont.body)
+                            .lineLimit(1)
+                        if showsSubtitle {
+                            GoFlyPlaceAddress.text(for: place, fallback: place.coordinate.displayText,
+                                                   addressOverride: address)
+                                .goFlyFont(GoFlyFont.footnote)
+                                .foregroundStyle(GoFlyTextColor.secondary)
+                                .lineLimit(1)
+                        }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 .padding(.horizontal, 20)
                 .padding(.vertical, 8)
-                .frame(minHeight: 52)
+                .frame(minHeight: height)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)

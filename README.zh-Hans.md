@@ -6,7 +6,7 @@
 
 GoFly GPS 是一个让你在自己的 iPhone 上选择并移动模拟 GPS 位置的 App。**GoFly GPS for Mac** 使用你在 Xcode 登录的 Apple 账号，通过 USB 安装 iPhone App，并可更新签名，让 App 持续可用。
 
-[**下载最新版 GoFly GPS for Mac（DMG）**](https://github.com/nevenhsu/GoFly-GPS/releases/tag/v1.2.1)
+[**下载最新版 GoFly GPS for Mac（DMG）**](https://github.com/nevenhsu/GoFly-GPS/releases/tag/v1.2.2)
 
 **开发状态（2026-11-02）：GoFly GPS iOS App 已开发完成。** 可通过 GoFly GPS for Mac 安装，或使用 SideStore／AltStore 安装 IPA。已知限制与尚待验证项目见下方说明。
 
@@ -87,11 +87,11 @@ GoFly GPS for Mac 不是定位工具。它用**你的** Xcode 签名 Team 构建
 
 ## 安装（DMG）
 
-1. 到[最新版 Mac Release](https://github.com/nevenhsu/GoFly-GPS/releases/tag/v1.2.1)，把 `GoFly-GPS-<版本>-arm64.dmg` 与 `GoFly-GPS-<版本>-arm64.dmg.sha256` 下载到同一个文件夹。
+1. 到[最新版 Mac Release](https://github.com/nevenhsu/GoFly-GPS/releases/tag/v1.2.2)，把 `GoFly-GPS-1.2.2-arm64.dmg` 与 `GoFly-GPS-1.2.2-arm64.dmg.sha256` 下载到同一个文件夹。
 2. 核对下载文件，结果必须是 `OK`：
 
    ```sh
-   shasum -a 256 -c GoFly-GPS-1.2.1-arm64.dmg.sha256
+   shasum -a 256 -c GoFly-GPS-1.2.2-arm64.dmg.sha256
    ```
 3. 打开 DMG，然后**在“终端”运行安装脚本**（macOS 会拦下双击 `install.sh`）：
 
@@ -117,15 +117,15 @@ GoFly GPS for Mac 不是定位工具。它用**你的** Xcode 签名 Team 构建
 
 **安装（SideStore `.ipa` 流程）**
 
-1. 从[GoFly GPS 1.2.1 Release](https://github.com/nevenhsu/GoFly-GPS/releases/tag/v1.2.1)（iOS build 1）下载 `GoFly-GPS-1.2.1.ipa` 与 `GoFly-GPS-1.2.1.ipa.sha256`，核对校验码（结果须为 `OK`）：
+1. 从[GoFly GPS 1.2.2 Release](https://github.com/nevenhsu/GoFly-GPS/releases/tag/v1.2.2)（iOS build 1）下载 `GoFly-GPS-1.2.2.ipa` 与 `GoFly-GPS-1.2.2.ipa.sha256`，核对校验码（结果须为 `OK`）：
 
    ```sh
-   shasum -a 256 -c GoFly-GPS-1.2.1.ipa.sha256
+   shasum -a 256 -c GoFly-GPS-1.2.2.ipa.sha256
    ```
 
    核对无误后，把 `.ipa` 传到 iPhone（AirDrop、iCloud 云盘或“文件”App）。
 2. 按下方[流程设置 LiveContainer 与内置 SideStore Nightly](#livecontainer-与内置-sidestore-nightly-安装设置)，或参考[独立版 SideStore 官方安装说明](https://docs.sidestore.io/docs/installation/install)。
-3. 按[让 SideStore 走 Clash Mi](#让-sidestore-走-clash-mi) 把 SideStore 的 **Device IP** 设为 `10.7.0.1`。确认 Wi‑Fi 与 **Clash Mi** 仍保持连接，在 SideStore 的 **My Apps → ＋** 选择刚传入的 `GoFly-GPS-1.2.1.ipa`，等待重新签名与安装完成（若系统要求，请到“设置 › 通用 › VPN 与设备管理”信任开发者）。
+3. 按[让 SideStore 走 Clash Mi](#让-sidestore-走-clash-mi) 把 SideStore 的 **Device IP** 设为 `10.7.0.1`。确认 Wi‑Fi 与 **Clash Mi** 仍保持连接，在 SideStore 的 **My Apps → ＋** 选择刚传入的 `GoFly-GPS-1.2.2.ipa`，等待重新签名与安装完成（若系统要求，请到“设置 › 通用 › VPN 与设备管理”信任开发者）。
 4. 免费 Apple ID 的签名约 7 天，请保持 Wi‑Fi 与 Clash Mi 连接，定期在 SideStore 刷新 SideStore 与 GoFly GPS；刷新会保留 App 内的数据，请勿卸载。
 
 若改用 **AltStore**：按 [AltStore 说明](https://faq.altstore.io/)在电脑安装 AltServer、在 iPhone 安装 AltStore，同样在 **My Apps → ＋** 选择已核对的 `.ipa` 安装，并定期刷新。

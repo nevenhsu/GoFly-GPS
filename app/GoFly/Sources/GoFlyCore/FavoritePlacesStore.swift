@@ -34,6 +34,21 @@ public final class FavoritePlacesStore: ObservableObject {
         }
     }
     public var canMutate: Bool { loadState == .ready }
+    public var favoritesByRecentGo: [FavoritePlace] {
+        favorites.sorted { lhs, rhs in
+            (lhs.lastGoAt ?? .distantPast) > (rhs.lastGoAt ?? .distantPast)
+        }
+    }
+
+    public func recordGo(to place: MapPlace) {
+        guard canMutate, let key = FavoritePlaceKey(place: place),
+              let index = favorites.firstIndex(where: { $0.key == key }) else { return }
+        var proposed = favorites
+        let favorite = proposed[index]
+        proposed[index] = FavoritePlace(key: key, place: favorite.place, label: favorite.label, lastGoAt: .now)
+        _ = persist(proposed)
+    }
+
     @discardableResult
     public func favorite(for place: MapPlace) -> FavoritePlace? {
         guard let key = FavoritePlaceKey(place: place) else { return nil }
@@ -94,7 +109,8 @@ public final class FavoritePlacesStore: ObservableObject {
         let label = FavoritePlacesArchive.normalizedLabel(draft)
         var proposed = favorites
         proposed.remove(at: index)
-        proposed.insert(FavoritePlace(key: key, place: favorites[index].place, label: label), at: 0)
+        proposed.insert(FavoritePlace(key: key, place: favorites[index].place, label: label,
+                                      lastGoAt: favorites[index].lastGoAt), at: 0)
         guard persist(proposed) else { return false }
         rememberedLabels[key] = label
         return true
@@ -112,10 +128,9 @@ public final class FavoritePlacesStore: ObservableObject {
             }
             let normalized = FavoritePlacesArchive.normalizedLabel(trimmed)
             var proposed = favorites
-            if let index = proposed.firstIndex(where: { $0.key == key }) {
-                proposed.remove(at: index)
-            }
-            proposed.insert(FavoritePlace(key: key, place: place, label: normalized), at: 0)
+            let lastGoAt = proposed.first { $0.key == key }?.lastGoAt
+            proposed.removeAll { $0.key == key }
+            proposed.insert(FavoritePlace(key: key, place: place, label: normalized, lastGoAt: lastGoAt), at: 0)
             guard persist(proposed) else { return false }
             rememberedLabels[key] = normalized
             return true

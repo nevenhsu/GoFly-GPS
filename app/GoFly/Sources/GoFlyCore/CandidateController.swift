@@ -13,6 +13,11 @@ public enum CoordinateInputFailure: String, Equatable, Sendable {
 
 public enum PlaceQueryKind: Equatable, Sendable { case empty, name, coordinate, invalidCoordinate }
 
+public enum PlaceSearchFailure: Error, Equatable, Sendable {
+    case noInternetConnection
+    case other
+}
+
 @MainActor
 public final class CandidateController: ObservableObject {
     @Published public private(set) var query = ""
@@ -21,7 +26,7 @@ public final class CandidateController: ObservableObject {
     @Published public private(set) var candidate: TeleportCandidate?
     @Published public private(set) var inputError: CoordinateInputFailure?
     @Published public private(set) var isSearching = false
-    @Published public private(set) var searchFailed = false
+    @Published public private(set) var searchFailure: PlaceSearchFailure?
     private var blockedByInvalidInput = false
     private var blockedByUnselectedNameQuery = false
     private let search: any PlaceSearching
@@ -39,6 +44,7 @@ public final class CandidateController: ObservableObject {
     }
     deinit { searchTask?.cancel(); metadataTask?.cancel() }
     public var canGo: Bool { candidate != nil && !blockedByInvalidInput && !blockedByUnselectedNameQuery }
+    public var searchFailed: Bool { searchFailure != nil }
     var editingRevision: UInt64 { revision }
     public func updateQuery(_ text: String) {
         // A text field re-sends its unchanged text when it loses focus or
@@ -47,7 +53,17 @@ public final class CandidateController: ObservableObject {
         cancelSearch()
         query = text
         inputError = nil
-        searchFailed = false
+        searchFailure = nil
+        submitQuery(text)
+    }
+
+    public func retrySearch() {
+        guard searchFailure != nil, !isSearching, queryKind == .name else { return }
+        cancelSearch()
+        submitQuery(query)
+    }
+
+    private func submitQuery(_ text: String) {
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
         if let shortLink = MapLinkParser.shortLink(trimmed), let linkExpander {
             // A share link names no place until it is expanded; treat it like a name search.
@@ -120,7 +136,7 @@ public final class CandidateController: ObservableObject {
         }
         if results.isEmpty { results = [place] }
         inputError = nil
-        searchFailed = false
+        searchFailure = nil
         blockedByInvalidInput = false
         blockedByUnselectedNameQuery = false
         candidate = TeleportCandidate(place: place)
@@ -132,7 +148,7 @@ public final class CandidateController: ObservableObject {
         queryKind = .coordinate
         results = [place]
         inputError = nil
-        searchFailed = false
+        searchFailure = nil
         blockedByInvalidInput = false
         blockedByUnselectedNameQuery = false
         let selected = TeleportCandidate(place: place)
@@ -146,7 +162,7 @@ public final class CandidateController: ObservableObject {
     public func resetSelection() {
         cancelSearch()
         query = ""; queryKind = .empty; results = []; candidate = nil
-        inputError = nil; searchFailed = false
+        inputError = nil; searchFailure = nil
         blockedByInvalidInput = false; blockedByUnselectedNameQuery = false
     }
     func cancelPendingLookups() { cancelSearch() }
@@ -243,12 +259,19 @@ public final class CandidateController: ObservableObject {
                 try Task.checkCancellation()
                 guard let self, self.revision == token else { return }
                 self.results = places
+                self.searchFailure = nil
                 self.isSearching = false
             } catch {
                 guard let self, self.revision == token else { return }
                 self.isSearching = false
-                self.searchFailed = !(error is CancellationError)
                 self.results = []
+                // Edits and explicit cancellations already invalidate this revision.
+                // A cancellation reported by the current provider is a failed lookup.
+                if (error as? URLError)?.code == .notConnectedToInternet {
+                    self.searchFailure = .noInternetConnection
+                } else {
+                    self.searchFailure = (error as? PlaceSearchFailure) ?? .other
+                }
             }
         }
     }

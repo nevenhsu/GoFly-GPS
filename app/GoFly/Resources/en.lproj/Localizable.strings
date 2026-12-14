@@ -87,13 +87,18 @@
 "search.paste" = "Paste";
 "search.pasteInvalidCoordinate" = "Paste coordinates as latitude, longitude.";
 "search.pastePlaceNotFound" = "Try another name or address.";
-"search.pasteSearchFailed" = "Check your internet connection and try again.";
+"search.pasteSearchFailed" = "Try again.";
+"search.pasteOffline" = "Check your connection.";
 "search.searching" = "Searching…";
 "search.coordinateFormat" = "Enter latitude, longitude.";
 "search.latitudeRange" = "Latitude must be between −90° and 90°.";
 "search.longitudeRange" = "Longitude must be between −180° and 180°.";
 "search.noResults" = "No places found";
-"search.failed" = "Search could not be completed";
+"search.failed" = "Search failed";
+"search.failed.detail" = "Try again.";
+"search.offline" = "No internet connection";
+"search.offline.detail" = "Check your connection.";
+"search.noResults.detail" = "Add a city or paste coordinates.";
 "search.tryAnotherQuery" = "Try another keyword or enter coordinates.";
 "search.approximateLabel" = "Approximate";
 "search.placeDetails" = "Place details";
@@ -164,6 +169,8 @@
 "route.picker.selecting" = "Selecting: %@";
 "route.chooseOrigin" = "Choose origin";
 "route.chooseDestination" = "Choose destination";
+"route.destination.notSet" = "Not set";
+"route.start.destinationHint" = "Choose a destination.";
 "route.editOrigin" = "Edit origin";
 "route.editDestination" = "Edit destination";
 "route.fieldSearchHint" = "Tap again to open location search.";
@@ -561,6 +568,9 @@
 "placeDetails.copied" = "Coordinates copied";
 
 "search.recent" = "Recent searches";
+"search.recent.today" = "Today";
+"search.recent.yesterday" = "Yesterday";
+"search.recent.earlier" = "Earlier searches";
 "search.clearHistory" = "Clear";
 
 "search.coordinateHint" = "Enter a place or latitude, longitude.";
@@ -846,6 +856,7 @@
 "search.pasteInvalidCoordinate.title" = "Invalid coordinates";
 "search.pastePlaceNotFound.title" = "Place not found";
 "search.pasteSearchFailed.title" = "Search failed";
+"search.pasteOffline.title" = "No internet connection";
 "settings.externalOpenFailed.title" = "Can’t open Settings";
 "onboarding.vpn.externalOpenFailed.title" = "Can’t open the App Store";
 "setup.pairingImport.failed.title" = "Can’t import pairing file";

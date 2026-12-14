@@ -87,13 +87,18 @@
 "search.paste" = "粘贴";
 "search.pasteInvalidCoordinate" = "请粘贴“纬度, 经度”格式。";
 "search.pastePlaceNotFound" = "请换个名称或地址再试。";
-"search.pasteSearchFailed" = "请检查网络连接后再试。";
+"search.pasteSearchFailed" = "请再试一次。";
+"search.pasteOffline" = "请检查网络连接。";
 "search.searching" = "搜索中…";
 "search.coordinateFormat" = "请输入纬度, 经度。";
 "search.latitudeRange" = "纬度须介于 −90° 与 90°。";
 "search.longitudeRange" = "经度须介于 −180° 与 180°。";
 "search.noResults" = "找不到地点";
-"search.failed" = "无法完成搜索";
+"search.failed" = "搜索失败";
+"search.failed.detail" = "请再试一次。";
+"search.offline" = "无网络连接";
+"search.offline.detail" = "请检查网络连接。";
+"search.noResults.detail" = "加上城市名称，或粘贴坐标。";
 "search.tryAnotherQuery" = "换个关键词，或输入坐标。";
 "search.approximateLabel" = "大致位置";
 "search.placeDetails" = "地点详情";
@@ -164,6 +169,8 @@
 "route.picker.selecting" = "正在选：%@";
 "route.chooseOrigin" = "选择起点";
 "route.chooseDestination" = "选择目的地";
+"route.destination.notSet" = "未选择";
+"route.start.destinationHint" = "请先选择目的地";
 "route.editOrigin" = "编辑起点";
 "route.editDestination" = "编辑终点";
 "route.fieldSearchHint" = "再次点击即可打开地点搜索。";
@@ -561,6 +568,9 @@
 "placeDetails.copied" = "已复制坐标";
 
 "search.recent" = "最近搜索";
+"search.recent.today" = "今天";
+"search.recent.yesterday" = "昨天";
+"search.recent.earlier" = "较早的记录";
 "search.clearHistory" = "清空记录";
 
 "search.coordinateHint" = "输入地点或纬度、经度。";
@@ -846,6 +856,7 @@
 "search.pasteInvalidCoordinate.title" = "无效经纬度";
 "search.pastePlaceNotFound.title" = "找不到位置";
 "search.pasteSearchFailed.title" = "搜索失败";
+"search.pasteOffline.title" = "无网络连接";
 "settings.externalOpenFailed.title" = "无法打开系统设置";
 "onboarding.vpn.externalOpenFailed.title" = "无法打开 App Store";
 "setup.pairingImport.failed.title" = "无法导入配对文件";

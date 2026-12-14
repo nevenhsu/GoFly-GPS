@@ -344,6 +344,7 @@ import GoFlyMacCore
         for _ in 0..<100 where setup.progressStage == nil { try await Task.sleep(for: .milliseconds(5)) }
         #expect(setup.progressStage == .install)
         #expect(setup.isBusy && setup.snapshot == nil && !setup.canApply)
+        #expect(!setup.isAwaitingActivation)
         guard await waitForRequests(4, runner, attempts: 800) else {
             setup.cancel()
             await runner.fail(.cancelled)
@@ -351,7 +352,26 @@ import GoFlyMacCore
             Issue.record("Second progress observation did not reach the runner")
             return
         }
+        let handoffStatus = try #require(await runner.requests.last)
+        await runner.returnData(try response(handoffStatus, stage: "handoff", outcome: "unknown",
+                                             installed: true), action: .status)
+        for _ in 0..<100 where !setup.isAwaitingActivation { try await Task.sleep(for: .milliseconds(5)) }
+        #expect(setup.isAwaitingActivation)
+        #expect(setup.isBusy && setup.snapshot == nil && !setup.canApply)
+
+        setup.recheckActivation()
+        setup.recheckActivation()
+        #expect(setup.isRecheckingActivation)
+        guard await waitForRequests(5, runner) else {
+            setup.cancel()
+            await runner.fail(.cancelled)
+            _ = await waitUntilIdle(setup)
+            Issue.record("Manual recheck did not wake the observer before its normal poll")
+            return
+        }
         let heldStatus = try #require(await runner.requests.last)
+        #expect(heldStatus.action == .status && heldStatus.setupID == original.setupID)
+        #expect(await runner.requests.count == 5)
         setup.cancel()
         #expect(setup.isBusy)
         await runner.fail(.cancelled)
@@ -361,6 +381,7 @@ import GoFlyMacCore
         #expect(await waitUntilIdle(setup))
         #expect(setup.pendingTransaction == original && setup.failure == .cancelled)
         #expect(setup.progressStage == nil, "A late cancelled observer cannot publish new progress.")
+        #expect(!setup.isAwaitingActivation && !setup.isRecheckingActivation)
     }
 
 
@@ -581,7 +602,8 @@ import GoFlyMacCore
         return false
     }
 
-    private func response(_ request: MacSetupRequest, stage: String, outcome: String, code: String? = nil) throws -> Data {
+    private func response(_ request: MacSetupRequest, stage: String, outcome: String,
+                          code: String? = nil, installed: Bool = false) throws -> Data {
         var value: [String: Any] = [
             "action": request.action.rawValue,
             "requestID": request.requestID.uuidString, "setupID": request.setupID!.uuidString,
@@ -589,7 +611,7 @@ import GoFlyMacCore
             "status": code == nil ? "ok" : "error",
             "payload": ["stage": stage, "outcome": outcome,
                         "teamID": "ABCDE12345",
-                        "proof": ["installationConfirmed": false, "pairingImported": false, "supportObserved": false]]
+                        "proof": ["installationConfirmed": installed, "pairingImported": false, "supportObserved": false]]
         ]
         if let code { value["code"] = code }
         return try JSONSerialization.data(withJSONObject: value)

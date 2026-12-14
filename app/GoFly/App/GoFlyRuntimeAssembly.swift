@@ -63,7 +63,8 @@ final class GoFlyRuntimeAssembly: ObservableObject {
             directory: support.appendingPathComponent("RouteLegCache", isDirectory: true),
             filename: "legs.json", maximumBytes: RouteLegCache.maximumBytes))
         self.movement = GoFlyMovementModel(service: service, recoveryStore: recovery, routeLegs: routeLegs)
-        self.recentPlaces = GoFlyRecentPlaces(supportDirectory: isUITestFixture ? nil : support)
+        let recentResolver: GoFlyRecentPlaces.Resolve? = isUITestFixture ? nil : MapKitPlaceResolver().resolveRecentPlace(at:)
+        self.recentPlaces = GoFlyRecentPlaces(supportDirectory: isUITestFixture ? nil : support, resolve: recentResolver)
         self.favorites = Self.favoritePlacesStore(
             directory: support.appendingPathComponent("FavoritePlaces", isDirectory: true),
             allowUITestNamespace: true)

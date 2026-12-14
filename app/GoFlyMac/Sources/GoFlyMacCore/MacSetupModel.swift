@@ -59,6 +59,8 @@ public final class MacSetupModel {
     public private(set) var snapshot: MacSetupSnapshot?
     public private(set) var lastCompleted: MacSetupSnapshot?
     public private(set) var progressStage: MacSetupStage?
+    public private(set) var isAwaitingActivation = false
+    public private(set) var isRecheckingActivation = false
     public private(set) var failure: MacSetupFailure?
     public private(set) var isBusy = false
     public private(set) var cancellationRequested = false
@@ -72,6 +74,7 @@ public final class MacSetupModel {
     @ObservationIgnored private let journal: any MacSetupJournalReading
     @ObservationIgnored private var task: Task<Void, Never>?
     @ObservationIgnored private var progressTask: Task<Void, Never>?
+    @ObservationIgnored private var progressDelay: Task<Void, Never>?
     @ObservationIgnored private var journalBlocked = false
     @ObservationIgnored private var journalIdentity: MacSetupTransactionIdentity?
     @ObservationIgnored private var previousCompletedIdentity: MacSetupTransactionIdentity?
@@ -213,6 +216,14 @@ public final class MacSetupModel {
         guard journalIdentity != nil else { return }
         start(.status)
     }
+    public func recheckActivation() {
+        guard isBusy, isAwaitingActivation, !cancellationRequested, !isRecheckingActivation else { return }
+        isRecheckingActivation = true
+        // Wake the same read-only observer. If a read is already in flight,
+        // it supplies this check without starting another Bridge call.
+        progressDelay?.cancel()
+    }
+
     public func cancel() {
         guard isBusy, let task else { return }
         cancellationRequested = true
@@ -366,6 +377,8 @@ public final class MacSetupModel {
                 }
             }
             progressStage = nil
+            isAwaitingActivation = false
+            isRecheckingActivation = false
             failure = operationFailure
             isBusy = false
             cancellationRequested = false
@@ -375,11 +388,19 @@ public final class MacSetupModel {
 
     private func observeProgress(_ identity: MacSetupTransactionIdentity) async {
         while !Task.isCancelled {
-            do { try await Task.sleep(for: .seconds(2)) }
-            catch { return }
+            let delay = Task<Void, Never> { try? await Task.sleep(for: .seconds(2)) }
+            progressDelay = delay
+            await withTaskCancellationHandler {
+                await delay.value
+            } onCancel: {
+                delay.cancel()
+            }
+            progressDelay = nil
+            guard !Task.isCancelled else { return }
+            defer { isRecheckingActivation = false }
             do {
-                guard !Task.isCancelled else { return }
                 guard try await journal.readPendingTransaction() == identity else { continue }
+                try Task.checkCancellation()
                 let request = try MacSetupRequest(action: .status, setupID: identity.setupID,
                                                   deviceID: identity.deviceID, mode: mode,
                                                   transport: identity.transport,
@@ -387,9 +408,12 @@ public final class MacSetupModel {
                 let data = try await runner.run(request)
                 let observed = try MacSetupResponseDecoder.decode(data, for: request)
                 guard !Task.isCancelled, isBusy, pendingTransaction == identity else { return }
-                // A read-only journal observation supplies the stage only. It
-                // cannot complete or release the still-running apply.
+                // A read-only journal observation can update the progress UI
+                // but cannot complete or release the still-running apply.
                 progressStage = observed.stage
+                if mode == .install, observed.stage == .handoff, observed.installationConfirmed {
+                    isAwaitingActivation = true
+                }
             } catch {
                 if Task.isCancelled { return }
                 progressStage = nil

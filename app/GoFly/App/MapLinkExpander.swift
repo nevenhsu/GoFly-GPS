@@ -21,7 +21,11 @@ struct URLSessionMapLinkExpander: MapLinkExpanding {
                   MapLinkParser.isShortLinkHost(host, path: current.path()) else { return nil }
             let request = URLRequest(url: current, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 10)
             let (_, response) = try await Self.session.data(for: request, delegate: RedirectStopper())
-            guard let http = response as? HTTPURLResponse, (300..<400).contains(http.statusCode),
+            guard let http = response as? HTTPURLResponse else { throw PlaceSearchFailure.other }
+            if http.statusCode >= 400 && http.statusCode != 404 && http.statusCode != 410 {
+                throw PlaceSearchFailure.other
+            }
+            guard (300..<400).contains(http.statusCode),
                   let location = http.value(forHTTPHeaderField: "Location"),
                   let next = URL(string: location, relativeTo: current)?.absoluteURL else { return nil }
             if MapLinkParser.parse(next.absoluteString) != nil { return next }

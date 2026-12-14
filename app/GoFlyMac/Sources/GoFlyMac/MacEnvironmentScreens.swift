@@ -816,7 +816,7 @@ struct MacDeviceSidebar: View {
                 if model.setup?.snapshot?.isComplete == true {
                     return model.signingExpiryText(for: device)
                 }
-                if model.setup?.progressStage == .handoff {
+                if model.setup?.isAwaitingActivation == true || model.setup?.progressStage == .handoff {
                     return macText("setup.sidebar.waiting")
                 }
                 if model.setup?.progressStage != nil {

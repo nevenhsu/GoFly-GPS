@@ -136,7 +136,9 @@
 
 ## UI 呈現邊界
 
-- 最近搜尋由 GoFly runtime 共用，透過 `AtomicFile` 儲存在 Application Support 的 `RecentPlaces/places.json`，最多 8 筆。選取及清空當下寫入，重開時讀回。此檔案獨立於 SessionRecovery 與偏好。
+- 最近搜尋由 GoFly runtime 共用，透過 `AtomicFile` 儲存在 Application Support 的 `RecentPlaces/places.json`，最多 8 筆。選取及清空當下寫入，重開時讀回。搜尋頁以選取時間按本機日期分組，舊紀錄缺少時間時顯示於「較早的紀錄」。此檔案獨立於 SessionRecovery 與偏好。
+- 搜尋紀錄先用同座標收藏名稱或已有地點資料。空輸入清單顯示時，對仍只有座標的列逐筆向 MapKit 查詢，成功的文字資料依目前語言寫入同一份紀錄。查詢只補顯示名稱與區域，保留原始座標、選取時間及排序。清空或離開清單會中止查詢。
+- 最愛地點清單和瞬移面板前兩筆共用依最近成功 Go 的排序。明確 Go 的瞬移意圖收到 ACK 時，`FavoritePlacesStore` 依既有收藏識別比對地點，並以原子寫入儲存該收藏的 `lastGoAt`。舊檔缺少此欄位時沿用原有順序，無需遷移。編輯和刪除後復原保留已有的時間。
 - 全螢幕搜尋的路線結果點選只回填原節點；點圖最小避讓及跟隨方向只操作 camera，不建立送點命令。
 - 「目前的移動」（`ActiveMovement`，GoFlyCore）是唯一判斷「裝置上正在跑或停在哪一件移動、為何暫停、能否繼續」的地方：依序看路線、搖桿／漫步、瞬移維持，與目前分頁無關。狀態 pill、恢復提示、`isResumeState` 與背景阻擋診斷都讀它；分頁只由 view 用 `kind` 再過濾。瞬移維持暫停時記錄原因（連線或背景），不再一律視為使用者暫停（2026-11-01）。
 - 前景生命週期（`SceneLifecycle`，GoFlyCore）是前景狀態進入 Core 的唯一入口：地圖畫面只回報 scenePhase，真實定位、繼續執行與 keepalive 在活動狀態改變時各收到一次（重複回報不重跑）。檢查點擷取、連線前景檢查與 1 秒 UI 穩定計時仍在 view；繼續執行對 recovery／瞬移維持的轉發依其 lease 判斷，留在 `MovementContinuationController`（2026-11-01）。

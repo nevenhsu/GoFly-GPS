@@ -18,6 +18,7 @@ final class GoFlyPathMonitor: @unchecked Sendable {
     /// Distinct paths, delivered on the main queue.
     let changes = PassthroughSubject<NWPath, Never>()
     var currentPath: NWPath { monitor.currentPath }
+    @MainActor private(set) var observedStatus: NWPath.Status?
 
     private init() {}
 
@@ -41,14 +42,17 @@ final class GoFlyPathMonitor: @unchecked Sendable {
                     "\(Self.label($0.type)):\($0.name)"
                 }.joined(separator: ","))
             ])
-            DispatchQueue.main.async { self.changes.send(path) }
+            DispatchQueue.main.async {
+                self.observedStatus = path.status
+                self.changes.send(path)
+            }
         }
         monitor.start(queue: queue)
     }
 
     private static func describe(_ path: NWPath) -> String {
         [
-            path.status == .satisfied ? "satisfied" : "unsatisfied",
+            "\(path.status)",
             "wifi=\(path.usesInterfaceType(.wifi))",
             "wired=\(path.usesInterfaceType(.wiredEthernet))",
             "cellular=\(path.usesInterfaceType(.cellular))",

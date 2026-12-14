@@ -300,7 +300,7 @@
 "setup.renew.warning.auto.detail" = "Do not let the Mac sleep or quit GoFly. If interrupted, signing must start over.";
 "setup.progress.pairing.verify" = "Verify existing pairing";
 "setup.activation.title" = "Finish setup on iPhone";
-"setup.activation.subtitle" = "GoFly is installed. Complete these steps so Mac can confirm it is ready.";
+"setup.activation.subtitle" = "Complete these steps on iPhone. Mac will finish when GoFly responds.";
 "setup.complete.title" = "GoFly is ready to use";
 "setup.complete.subtitle" = "Installation, pairing, and device support are confirmed.";
 "setup.incomplete.title" = "Installation not completed";
@@ -327,8 +327,10 @@
 "setup.activation.vpn.title" = "Install Clash Mi";
 "setup.activation.vpn.detail" = "Install Clash Mi from the App Store and import the Loopback profile (the button below opens it on the iPhone). In Clash Mi, select GoFly Loopback, connect, and allow the VPN. Then turn on Always Connected in App Settings so the VPN reconnects on its own.";
 "setup.activation.open.title" = "Open GoFly";
-"setup.activation.open.detail" = "After the GoFly home screen appears, Mac will finish automatically";
-"setup.activation.waiting" = "Waiting for GoFly to open on iPhone";
+"setup.activation.open.detail" = "Check the connection in GoFly.";
+"setup.activation.installed" = "Installed on iPhone";
+"setup.activation.waiting" = "Waiting for GoFly to respond";
+"setup.activation.waiting.hint" = "Finished the steps? Keep iPhone unlocked and GoFly open.";
 "setup.activation.phone.title" = "Untrusted Developer";
 "setup.activation.phone.detail" = "Your device management settings do not allow this developer’s app.";
 "setup.activation.phone.cancel" = "Cancel";

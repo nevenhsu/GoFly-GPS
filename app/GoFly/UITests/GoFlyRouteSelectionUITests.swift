@@ -30,7 +30,7 @@ final class GoFlyRouteSelectionUITests: GoFlyRouteModeTestCase {
         evidence(app, task: "R3", name: "d5-selecting-destination-light")
 
         app.buttons["search.back"].tap()
-        XCTAssertEqual(element(app, "route.node.destination").value as? String, "選擇目的地", "back changes nothing")
+        XCTAssertEqual(element(app, "route.node.destination").value as? String, "未選擇", "back changes nothing")
         XCTAssertEqual(element(app, "route.node.start").value as? String, "目前位置")
     }
 
@@ -49,6 +49,13 @@ final class GoFlyRouteSelectionUITests: GoFlyRouteModeTestCase {
         XCTAssertEqual(element(app, "route.node.destination").value as? String, coordinate)
         XCTAssertEqual(element(app, "route.node.start").value as? String, "目前位置", "start is untouched")
         XCTAssertFalse(app.descendants(matching: .any)["search.panel"].exists, "confirming returns to D1")
+        XCTAssertFalse(app.staticTexts["route.start.destinationHint"].exists)
+
+        let clearDestination = app.buttons.matching(identifier: "清除終點").firstMatch
+        XCTAssertTrue(clearDestination.isEnabled)
+        clearDestination.tap()
+        XCTAssertTrue(app.staticTexts["route.start.destinationHint"].exists)
+        XCTAssertFalse(app.buttons["route.start"].isEnabled)
     }
 
     func testMapPinShowsConfirmNotAddAndFillsTheSelectedField() throws {
@@ -67,7 +74,7 @@ final class GoFlyRouteSelectionUITests: GoFlyRouteModeTestCase {
         XCTAssertFalse(app.descendants(matching: .any)["map.route.addCard"].exists)
         evidence(app, task: "R3", name: "d4-pin-confirm-light")
         confirm.tap()
-        XCTAssertNotEqual(element(app, "route.node.destination").value as? String, "選擇目的地")
+        XCTAssertNotEqual(element(app, "route.node.destination").value as? String, "未選擇")
         XCTAssertEqual(element(app, "route.node.start").value as? String, "目前位置")
     }
 }

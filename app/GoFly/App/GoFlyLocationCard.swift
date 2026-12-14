@@ -228,8 +228,8 @@ private struct GoFlyLocationCardBackdrop: UIViewRepresentable {
 /// (Figma 04 `B5.b`), while the rest keeps the caller's secondary text colour.
 enum GoFlyPlaceAddress {
     @MainActor
-    static func text(for place: MapPlace, fallback: String) -> Text {
-        let address = place.address ?? fallback
+    static func text(for place: MapPlace, fallback: String, addressOverride: String? = nil) -> Text {
+        let address = addressOverride ?? place.address ?? fallback
         guard place.isApproximate else { return Text(address) }
         let label = Text(goFlyString("search.approximateLabel"))
             .fontWeight(.semibold)

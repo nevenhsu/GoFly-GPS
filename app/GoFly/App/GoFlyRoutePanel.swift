@@ -27,6 +27,7 @@ struct GoFlyRoutePanel: View {
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var listContentHeight: CGFloat = 120
+    @State private var destinationHintHeight: CGFloat = 18
     @State private var showingDetails = false
     /// A quick plan finishes before a sheet is worth showing; failures show at once.
     @State private var startCardVisible = false
@@ -115,7 +116,8 @@ struct GoFlyRoutePanel: View {
     }
 
     /// Figma D1/D2: header 12 pt below the sheet top, list card, add / inspect row,
-    /// star + Start row, 20 pt above the tab bar. Only the list scrolls (D2: up to 4 rows).
+    /// star + Start row, with the D1.b hint below Start when the destination is empty.
+    /// Only the list scrolls.
     private var editingView: some View {
         ScrollViewReader { proxy in
             VStack(alignment: .leading, spacing: 0) {
@@ -132,7 +134,7 @@ struct GoFlyRoutePanel: View {
                     .padding(.top, 16)
             }
             .padding(.horizontal, controller.draft.gpxSource == nil ? 20 : 16)
-            .padding(.bottom, 20)
+            .padding(.bottom, editingBottomPadding)
             .frame(maxWidth: .infinity, alignment: .leading)
             .accessibilityElement(children: .contain)
             .accessibilityIdentifier("route.panel.content")
@@ -168,8 +170,12 @@ struct GoFlyRoutePanel: View {
         (currentLocationAvailable != false || !controller.draft.nodes.contains(where: { $0.value == .current }))
     }
 
+    private var needsDestination: Bool {
+        controller.draft.isManual && (controller.draft.destination?.value ?? .empty) == .empty
+    }
+
     private var startControl: some View {
-        HStack(spacing: 12) {
+        HStack(alignment: .top, spacing: 12) {
             if controller.draft.gpxSource != nil {
                 // D15: an imported GPX route has no favorite star; Cancel clears it.
                 // `Button / Text · Neutral` Large, 120 × 56 like Start's height.
@@ -179,7 +185,7 @@ struct GoFlyRoutePanel: View {
             } else {
                 favoriteStarButton
             }
-            if controller.error == .planningFailed, controller.canEdit {
+            if !needsDestination, controller.error == .planningFailed, controller.canEdit {
                 // D8: a failed plan turns the primary action into 修正.
                 Button { _ = controller.fixPlanningOrder() } label: {
                     Text(goFlyString("route.repair.fixShort")).frame(maxWidth: .infinity)
@@ -188,9 +194,28 @@ struct GoFlyRoutePanel: View {
                 .goFlySteadyDisabled(controller.isFixingPlanningOrder)
                 .accessibilityIdentifier("route.fix")
             } else {
-                GoFlyButton(title: goFlyString("route.startShort"), icon: GoFlySymbols.play) { _ = controller.start() }
+                VStack(spacing: Self.destinationHintSpacing) {
+                    GoFlyButton(title: goFlyString("route.startShort"), icon: GoFlySymbols.play) {
+                        guard !needsDestination else { return }
+                        _ = controller.start()
+                    }
                     .goFlySteadyDisabled(!isRouteUsable)
+                    .disabled(needsDestination)
                     .accessibilityIdentifier("route.start")
+
+                    if needsDestination {
+                        Text(goFlyString("route.start.destinationHint"))
+                            .goFlyFont(GoFlyFont.footnote)
+                            .foregroundStyle(GoFlyTextColor.secondary)
+                            .multilineTextAlignment(.center)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .frame(maxWidth: .infinity)
+                            .accessibilityIdentifier("route.start.destinationHint")
+                            .onGeometryChange(for: CGFloat.self, of: { $0.size.height }) {
+                                destinationHintHeight = $0
+                            }
+                    }
+                }
             }
         }
     }
@@ -404,12 +429,17 @@ struct GoFlyRoutePanel: View {
     /// Rows are 60 pt; the list scrolls once the panel reaches its 414 pt maximum.
     private static let maxPanelContent: CGFloat = 388
     private static let rowHeight: CGFloat = 60
-    /// Everything in the editing panel except the list: header, gaps, action row, Start row and bottom inset.
-    private static let panelChrome: CGFloat = 192
+    /// Fixed editing controls and their gaps, excluding the list and the optional hint.
+    private static let panelChrome: CGFloat = 172
+    private static let destinationHintSpacing: CGFloat = 6
+
+    private var editingBottomPadding: CGFloat { needsDestination ? 4 : 20 }
 
     private var listHeight: CGFloat {
-        // D2: the sheet tops out at 416 pt above the tab bar (404 pt under the 12 pt grabber); only the list scrolls.
-        let cap = min(Self.maxPanelContent - Self.panelChrome, max(Self.rowHeight, maximumHeight - Self.panelChrome))
+        // Reserve the hint's measured height so the point list scrolls before the hint is clipped.
+        let hintSpace = needsDestination ? Self.destinationHintSpacing + destinationHintHeight : 0
+        let chrome = Self.panelChrome + editingBottomPadding + hintSpace
+        let cap = max(Self.rowHeight, min(Self.maxPanelContent, maximumHeight) - chrome)
         return min(listContentHeight, cap)
     }
 

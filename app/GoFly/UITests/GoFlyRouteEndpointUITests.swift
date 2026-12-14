@@ -9,7 +9,7 @@ final class GoFlyRouteEndpointUITests: GoFlyRouteModeTestCase {
             let start = element(app, "route.node.start")
             let destination = element(app, "route.node.destination")
             XCTAssertEqual(start.value as? String, "目前位置")
-            XCTAssertEqual(destination.value as? String, "選擇目的地")
+            XCTAssertEqual(destination.value as? String, "未選擇")
 
             let removes = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'route.delete.'"))
             XCTAssertEqual(removes.count, 2, "start and destination always show ✕")
@@ -145,7 +145,7 @@ final class GoFlyRouteEndpointUITests: GoFlyRouteModeTestCase {
         XCTAssertTrue(originalDestination.waitForExistence(timeout: 8), file: file, line: line)
         XCTAssertEqual(originalDestination.value as? String, "松山機場", file: file, line: line)
         XCTAssertTrue(newDestination.waitForExistence(timeout: 8), file: file, line: line)
-        XCTAssertEqual(newDestination.value as? String, "選擇目的地", file: file, line: line)
+        XCTAssertEqual(newDestination.value as? String, "未選擇", file: file, line: line)
         XCTAssertTrue(newDestination.isSelected, "the new blank endpoint is selected", file: file, line: line)
         XCTAssertGreaterThanOrEqual(newDestination.frame.height, 44, file: file, line: line)
     }

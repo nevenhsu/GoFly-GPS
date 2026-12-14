@@ -79,6 +79,7 @@ import Testing
         let favorites = try FavoritePlacesArchive.decode(data)
         #expect(favorites.count == 1)
         #expect(favorites[0].label == "home")
+        #expect(!favorites[0].place.isApproximate)
         #expect(try FileManager.default.contentsOfDirectory(atPath: root.path) == ["favorites.json"])
     }
     @Test func sessionReadsTheExistingSchemaOneFileUnchanged() throws {
@@ -99,11 +100,12 @@ import Testing
         let root = try directory(); defer { try? FileManager.default.removeItem(at: root) }
         let disk = FileFavoritePlacesPersistence(directory: root)
         let coordinate = GeoCoordinate(latitude: 25, longitude: 121)!
-        let place = MapPlace(id: .coordinate(coordinate), title: coordinate.displayText, coordinate: coordinate)
+        let place = MapPlace(id: .coordinate(coordinate), title: "Test address", coordinate: coordinate,
+                             address: "Test area", isApproximate: true)
         let store = FavoritePlacesStore(persistence: disk)
         #expect(store.toggle(place))
         let data = try #require(try disk.read())
-        #expect(try FavoritePlacesArchive.decode(data).count == 1)
+        #expect(try FavoritePlacesArchive.decode(data).map(\.place) == [place])
         #expect((try FileManager.default.attributesOfItem(atPath: disk.fileURL.path)[.posixPermissions] as? NSNumber)?.intValue == 0o600)
         #expect((try FileManager.default.attributesOfItem(atPath: root.path)[.posixPermissions] as? NSNumber)?.intValue == 0o700)
     }
@@ -126,6 +128,24 @@ import Testing
         #expect(store.favorites == original)
         #expect(FavoritePlacesStore(persistence: disk).favorites == original)
         #expect(!store.canUndo)
+    }
+    @Test func favoriteGoMovesAheadOfUnvisitedPlacesAfterEditingAndReload() throws {
+        let root = try directory(); defer { try? FileManager.default.removeItem(at: root) }
+        let disk = FileFavoritePlacesPersistence(directory: root)
+        let store = FavoritePlacesStore(persistence: disk)
+        let firstCoordinate = try #require(GeoCoordinate(latitude: 25, longitude: 121))
+        let secondCoordinate = try #require(GeoCoordinate(latitude: 26, longitude: 121))
+        let first = MapPlace(id: .coordinate(firstCoordinate), title: "First", coordinate: firstCoordinate)
+        let second = MapPlace(id: .coordinate(secondCoordinate), title: "Second", coordinate: secondCoordinate)
+        #expect(store.save(place: first, label: nil))
+        #expect(store.save(place: second, label: nil))
+        #expect(store.favoritesByRecentGo.map(\.place) == [second, first])
+
+        store.recordGo(to: first)
+        #expect(store.save(place: first, label: "Visited"))
+        #expect(store.save(place: second, label: "Unvisited"))
+        #expect(store.favoritesByRecentGo.map(\.displayTitle) == ["Visited", "Unvisited"])
+        #expect(FavoritePlacesStore(persistence: disk).favoritesByRecentGo == store.favoritesByRecentGo)
     }
     @Test func corruptFavoritePlacesBlocksMutationAndKeepsTheOriginalBytes() throws {
         let root = try directory(); defer { try? FileManager.default.removeItem(at: root) }
