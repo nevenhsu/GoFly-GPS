@@ -21,6 +21,12 @@
 
 - v1.0.6 不包含「設定值空間不足時移至標題下方顯示」這項修改；中英文發行說明均移除此錯誤描述，後續不得補回。定位權限警告與已允許狀態的更新說明保留。
 
+## SideStore Nightly 網址安裝
+
+- 每次發布 iOS IPA 時，另外上傳同一份 IPA 為 `com.neven.gofly.ipa`，供 SideStore Nightly 以網址安裝。檔名去除 `.ipa` 後須與 IPA 內的 `CFBundleIdentifier` 一致。保留原有的 `GoFly-GPS-<版本>.ipa`、`.ipa.sig` 與 `.ipa.sha256`。
+- 在中英文「下載與安裝」各加入專用 IPA 的 HTTPS 下載連結及可複製的 `sidestore://install?url=<URL 編碼後的下載網址>`。使用該版 Release 的專用 IPA 網址。GitHub 會移除 Markdown 的 `sidestore://` 超連結，請用程式碼區塊保留原網址。
+- 發布後確認專用 IPA 的公開下載網址可開啟、其 SHA-256 與原 IPA 相同，並核對兩段安裝網址解碼後皆指向專用 IPA。
+
 ## 更新與核對
 
 修改既有 Release 前先讀取目前說明，保留未要求變更的內容。更新後讀回 GitHub 內容，確認語言順序、版本摘要僅出現一次、沒有語言標籤，以及中英文修改一致。
