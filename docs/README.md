@@ -22,7 +22,8 @@ iOS 視覺以 Figma `04 · iOS Redesign（Google Maps 參考）`，Mac 以 `05 �
 
 | 文件 | 用途 |
 | --- | --- |
-| [安裝操作說明](AI-INSTALL.md) | Release 安裝與維護者實機安裝流程 |
+| [GoFly GPS 使用者安裝指南](../README.zh-Hant.md#三種安裝方式) | Mac 與 IPA 安裝入口，含 SideStore Nightly 登入與續簽 |
+| [安裝操作說明](AI-INSTALL.md) | AI 協助安裝 Release 成品與維護者實機安裝流程 |
 | [iOS 打包說明](../app/GoFly/README.md) | 原生庫準備與 IPA 打包 |
 | [Mac 開發與打包說明](../app/GoFlyMac/DEVELOPMENT.md) | App／DMG 建置及產物校驗 |
 | [升版規則](VERSIONING.md) | 版本號與 build 的授權及遞增方式 |

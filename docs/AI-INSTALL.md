@@ -44,7 +44,7 @@ Both tools use the same unsigned IPA and the user's own Apple ID. This route doe
 
 ### SideStore (.ipa) step-by-step
 
-1. **Download and verify the IPA** from the [latest GitHub Release](https://github.com/nevenhsu/GoFly-GPS/releases/latest) into an empty folder. Verify the checksum before transferring the file to the iPhone; stop unless it prints `OK`:
+1. **Prepare the IPA for a local file install.** Download it and its SHA-256 file from the [latest GitHub Release](https://github.com/nevenhsu/GoFly-GPS/releases/latest) into an empty folder. Verify the checksum before transferring the file to the iPhone. Proceed if it prints `OK`.
 
    ```sh
    shasum -a 256 -c GoFly-GPS-<version>.ipa.sha256
@@ -52,20 +52,16 @@ Both tools use the same unsigned IPA and the user's own Apple ID. This route doe
 
    Transfer the verified `GoFly-GPS-<version>.ipa` to the iPhone (AirDrop, iCloud Drive, or the Files app).
 
-2. **Set up LiveContainer with built-in SideStore (Nightly):**
-   - Follow the [README setup](../README.md#set-up-livecontainer-with-built-in-sidestore-nightly) for installation, Remote Pairing with idevice_pair, Anisette, and certificate import. The user enters Apple ID credentials and completes two-factor authentication directly.
-   - If the user prefers standalone SideStore, follow the [official SideStore setup guide](https://docs.sidestore.io/docs/installation/install).
-   - In SideStore, **Settings → Connection Config → Device IP** must be set by hand to `10.7.0.1` (keep RemotePair Port as is), then reopen SideStore. See [Point SideStore at Clash Mi](../README.md#point-sidestore-at-clash-mi).
+2. **Set up SideStore Nightly.** Use the [standalone](../README.md#install-with-standalone-sidestore-nightly) or [LiveContainer](../README.md#set-up-livecontainer-with-built-in-sidestore-nightly) installer, then follow the [shared setup](../README.md#shared-sidestore-nightly-setup). At the pairing prompt, select only the Remote Pairing file created with idevice_pair to avoid repeated import prompts. Skip onboarding sign-in. Configure Anisette, set **Connection Config → Device IP** to `10.7.0.1`, and tap **Confirm** before signing in. The user enters their credentials and completes two-factor authentication directly. Confirm **Refresh All** succeeds with Clash Mi connected. For a persistent pairing or UDID error during refresh, follow the [pairing recovery steps](../README.md#sign-in-and-verify-signing).
 
-3. **Install GoFly GPS in SideStore:**
+3. **Install GoFly GPS.** For LiveContainer, use the [LiveContainer steps below](#run-gofly-gps-inside-livecontainer). For standalone SideStore:
    - Confirm Wi-Fi and **Clash Mi** are connected.
-   - In SideStore, go to **My Apps → +** and select `GoFly-GPS-<version>.ipa`.
+   - Follow the [standalone SideStore install instructions](../README.md#install-with-standalone-sidestore-nightly). For an online install, copy the `com.neven.gofly.ipa` download URL or the `sidestore://` URL from the [latest GitHub Release](https://github.com/nevenhsu/GoFly-GPS/releases/latest).
    - Wait for SideStore to re-sign and install GoFly GPS. Trust the developer profile in iOS Settings if prompted.
 
 4. **First launch of GoFly GPS:**
-   - Export this iPhone’s **Remote Pairing** file using idevice_pair and transfer it to the iPhone. You can reuse the Remote Pairing file from the Nightly setup.
-   - Connect **Clash Mi**, open GoFly GPS, tap **Import pairing file**, and select the exported `.plist` or `.pairfile`. Allow GoFly’s **Local Network** access if prompted and retry if the first check times out. For a file without a UDID, GoFly verifies the local iPhone before saving.
-   - Follow the remaining onboarding steps to allow **Location** access and check the VPN connection. Importing a Remote Pairing file without a UDID requires an IPA that includes this change.
+   - Connect **Clash Mi**, open GoFly GPS, allow **Location** and **Local Network** access, and complete the VPN check.
+   - When GoFly asks to **Import pairing file**, select this iPhone's **Remote Pairing** file from idevice_pair or its `pairingFile.plist` from **iloader → Manage Pairing File → Export (Not Recommended)**. Keep the file in the iPhone's Files app. You can reuse the file prepared for Nightly setup or pairing recovery. GoFly verifies a Remote Pairing file without a UDID before saving it.
    - SideStore does not mount Developer Disk Image (DDI); if GoFly GPS prompts for device support (DDI), follow the in-app download prompt while online.
 
 5. **Keep signing refreshed:**
@@ -73,7 +69,9 @@ Both tools use the same unsigned IPA and the user's own Apple ID. This route doe
 
 ### Apple ID sign-in errors
 
-For built-in SideStore, follow the [README Anisette sequence](../README.md#configure-anisette-before-signing-in). The maintainer encountered HTTP 403, then HTTP 503. Sync the remote Anisette settings and save them before checking Client Info. For desktop iloader errors, see the separate iloader entry in [README troubleshooting](../README.md#troubleshooting).
+For either SideStore Nightly variant, enter the **Client Info** and **User Agent** from the [README Anisette sequence](../README.md#configure-anisette-before-signing-in), tap **Save Overrides**, and use **Reset adi.pb** with **Keep header customizations** checked before signing in. For login errors in SideStore or desktop iloader, see the corresponding entry in [README troubleshooting](../README.md#troubleshooting).
+
+If SideStore shows **Failed to Sign In** and says “Your Apple ID can only be used on devices running iOS 16.2 or later…”, verify the manually entered **Client Info** against the [README values](../README.md#configure-anisette-before-signing-in), then complete the save and reset steps before retrying sign-in.
 
 ### SideStore cannot reach the device (DeviceEndpointNotInitialized)
 
@@ -88,10 +86,9 @@ If installing or refreshing in SideStore shows "Operation Failed … SideStore i
 ### Run GoFly GPS inside LiveContainer
 
 1. Follow the [Nightly setup](../README.md#set-up-livecontainer-with-built-in-sidestore-nightly), including importing the signing certificate. Verify the checksum of a GoFly IPA that includes the LiveContainer Local Network fix.
-2. Select the IPA in **LiveContainer → Apps → +** and launch GoFly from that Apps list.
-3. Connect Clash Mi and complete the pairing import and onboarding in GoFly. For permission changes use **Settings → Privacy & Security → Local Network → LiveContainer**. If Files cannot open from GoFly, enable **Fix File Picker** for GoFly in LiveContainer. [LiveContainer installation and compatibility](https://github.com/LiveContainer/LiveContainer#features--guides)
-4. For background routes and wandering, hold GoFly GPS in **LiveContainer → Apps**, open **Settings**, and enable **Fix Background Processing Tasks**. Reopen GoFly and start the movement again. [LiveContainer background compatibility](https://github.com/LiveContainer/LiveContainer/issues/1710)
-5. Verify that the guest can launch, import this iPhone’s pairing file, pass Local Network and VPN checks, prepare DDI, and reach the map. Treat location simulation and background operation as separate device checks.
+2. Select the IPA in **LiveContainer → Apps → +**. In **Apps**, hold GoFly GPS, open **Settings**, and enable **Fix File Picker** and **Fix Background Processing Tasks**. [LiveContainer compatibility fixes](https://github.com/LiveContainer/LiveContainer/issues/1710)
+3. Connect Clash Mi and launch GoFly from **LiveContainer → Apps**. Follow the [GoFly first-launch steps](../README.md#first-launch-of-gofly-gps). If iOS opens Settings at the Local Network step, allow **Settings → Privacy & Security → Local Network → LiveContainer**, then return to GoFly. [LiveContainer installation and compatibility](https://github.com/LiveContainer/LiveContainer#features--guides)
+4. Verify that GoFly launches, passes Local Network and VPN checks, imports this iPhone's pairing file, prepares DDI, and reaches the map. Treat location simulation and background operation as separate device checks.
 
 This route is pending device validation.
 
@@ -103,22 +100,25 @@ A user can paste this prompt into an AI assistant to install the release IPA via
 Help me install GoFly GPS on my iPhone via SideStore from https://github.com/nevenhsu/GoFly-GPS.
 
 1. Read README.md and docs/AI-INSTALL.md in that repository first.
-2. Do not build from source. Download the latest release's GoFly-GPS-<version>.ipa
-   and its .sha256 file into a new empty folder, run `shasum -a 256 -c`, and stop
-   if the result is not OK.
-3. Walk me through the README's LiveContainer + SideStore Nightly setup, using
-   idevice_pair for Remote Pairing and configuring Anisette before sign-in.
-   Then help me install the GoFly GPS IPA via SideStore (My Apps -> +) and import
-   this iPhone's Remote Pairing file on first launch of GoFly GPS.
-4. If Apple ID sign-in fails, use the README troubleshooting entry for the app
-   showing the error (desktop iloader or built-in SideStore).
+2. Do not build from source. For a local IPA install, download the latest
+   release's GoFly-GPS-<version>.ipa and its .sha256 file into a new empty folder,
+   run `shasum -a 256 -c`, and stop if the result is not OK. For an online
+   standalone SideStore install, use the release link in the README.
+3. Walk me through the README's shared SideStore Nightly setup. Use the Remote
+   Pairing file from idevice_pair, configure Anisette and set Device IP to
+   10.7.0.1 before signing in. Verify Refresh All succeeds, then follow the GoFly
+   installation steps for the selected SideStore variant. On first launch of
+   GoFly GPS, use this iPhone's Remote Pairing file or iloader's pairingFile.plist.
+4. If Apple Account sign-in fails, use the README troubleshooting entry for
+   the app showing the error (desktop iloader, standalone SideStore, or
+   SideStore built into LiveContainer).
 5. I will handle Apple ID sign-in, 2FA, iPhone trust, Developer Mode, and VPN
    permissions myself. Never ask for passwords, pairing files, or tokens in chat.
 6. Report what is completed, what I still need to do on the iPhone, and any
    blocker. Separate installation completion from location simulation verification.
 ```
 
-Permissions and VPN access alone do not establish pairing or device support. Missing required data must continue to block native positioning. Do not use the Mac producer to prepare a sideloaded Bundle ID or claim AltStore device verification from SideStore results. See the [README](../README.md#install-the-ipa-with-sidestore-or-altstore) for recorded device results.
+Permissions and VPN access alone do not establish pairing or device support. Missing required data must continue to block native positioning. Do not use the Mac producer to prepare a sideloaded Bundle ID or claim AltStore device verification from SideStore results. See the [README](../README.md#first-launch-of-gofly-gps) for recorded device results.
 
 ## Maintainer workflows
 
