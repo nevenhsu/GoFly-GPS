@@ -44,16 +44,8 @@ and implementation specification have not been selected yet.
   separate adjacent or out-of-scope reports. If asked only to list or plan fixes,
   do not implement them.
 - Source `scripts/env.sh` for the project's JDK 21 and Ghidra paths.
-- For reverse-engineering tasks, read `tools/reverse-skill/README_AI.md`,
-  `tools/reverse-skill/RULES.md`, and `tools/reverse-skill/skills/SKILL.md`.
-  Resolve package-relative references from that repository, and invoke its
-  scripts through their actual paths under `tools/reverse-skill/skills/scripts/`.
-- Reverse-skill is shared with Codex and Claude through the
-  `~/.agents/skills/reverse-skill-router` symlink. Keep package rules in the
-  skill rather than copying them into global agent rules.
 - Use REA for analysis and preserve evidence and unknowns under `work/`.
-- Choose target-specific tools after the user selects a target. PentAGI model
-  credentials and testing scope must be configured before a security test.
+- Choose target-specific tools after the user selects a target.
 - Keep credentials and generated research output out of version control.
 - Do not run Prettier unless explicitly requested.
 - **不要自動升版號或 build。** 只有使用者明確要求時才修改；重新建置、打包 DMG、合併或發布不代表升版授權。**例外（2026-11-17 使用者指定）：使用者每次要求「打包 IPA」時，先將 iOS `CURRENT_PROJECT_VERSION` 自動 +1 再打包**；`MARKETING_VERSION` 與 Mac 版號仍須明確指示。獲授權後遵循 [升版規則](docs/VERSIONING.md)：iOS 與 Mac 新的對外版本都可從 build 1 開始，同版 build 遞增。

@@ -7,4 +7,4 @@ npm --version
 python3 --version
 java -version
 rea --version
-rea doctor --client codex --provider ghidra --skill --json
+rea doctor --client codex --provider ghidra --json
